@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_FILTER">
+    <function name="OPFTDDT_FILTER" type="NULL">
+      <parameter name="p_pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[TYPE RECORD IS REF CURSOR;
+  v_params RECORD;
+  v_doctype RECORD;
+  
+  v_id VARCHAR2(32);
+  v_user_id VARCHAR2(32);
+  v_ResultStr VARCHAR2(2000) := '';
+
+  v_docsfound NUMBER:= 0;
+  v_result text;
+  v_resultado VARCHAR2(2000) := '';
+
+BEGIN
+
+  v_result:='';
+  AD_UPDATE_PINSTANCE(p_PInstance_ID, NULL, 'Y', NULL, NULL);
+
+  -- Get current record id
+  SELECT i.record_id, CreatedBy INTO v_id, v_user_id
+  FROM ad_pinstance i
+  WHERE i.ad_pinstance_id = p_pinstance_id;
+
+  -- Get parameters
+  SELECT status, opftddt_conf_id, from_date, TO_DATE, c_bpartner_id, billing_schedules, extra_info, em_slab_agreement_id
+  INTO v_params
+  FROM opftddt_main
+  WHERE opftddt_main_id = v_id;
+
+  -- Check status
+  IF v_params.status <> 'D' THEN
+    AD_UPDATE_PINSTANCE(p_PInstance_ID, NULL, 'N', 0, '@OPFTDDT_Filter_NotInDraft@');
+    RETURN;
+  END IF;
+
+  -- Delete old rows 
+  DELETE FROM opftddt_main_gs_line 
+  WHERE opftddt_main_gs_id IN ( SELECT opftddt_main_gs_id 
+				FROM opftddt_main_gs 
+				WHERE opftddt_main_id = v_id );
+  DELETE FROM opftddt_main_gs_discount
+  WHERE opftddt_main_gs_id IN ( SELECT opftddt_main_gs_id 
+				FROM opftddt_main_gs 
+				WHERE opftddt_main_id = v_id );
+  DELETE FROM opftddt_main_gs
+  WHERE opftddt_main_id = v_id;
+  
+  -- Add new rows
+  FOR v_doctype IN
+    (SELECT issotrx, billfrom, c_doctype_id, transport_costs_id, transport_costs
+     FROM opftddt_conf_doctype
+     WHERE isactive='Y'
+       AND opftddt_conf_id = v_params.opftddt_conf_id
+       )
+  LOOP
+
+    IF v_doctype.billfrom = 'GS' THEN
+
+      -- billing from goods shimpments
+      --PERFORM 
+      v_result:=v_result || OPFTDDT_FILTER_GS(v_id, v_params.from_date, v_params.TO_DATE, 
+		v_params.c_bpartner_id, v_params.billing_schedules, v_doctype.issotrx, v_doctype.c_doctype_id );
+    ELSE 
+
+      -- billing from orders
+      --PERFORM 
+      v_result:=v_result || OPFTDDT_FILTER_O(v_id, v_params.from_date, v_params.TO_DATE,
+		v_params.c_bpartner_id, v_params.billing_schedules, v_doctype.issotrx, v_doctype.c_doctype_id, v_params.em_slab_agreement_id, v_params.opftddt_conf_id);
+
+		
+   END IF;
+   
+  END LOOP;
+
+  -- Write totals preview in header
+  OPFTDDT_UPDATE_MAIN_TOTALS( v_id ) ;
+  
+  SELECT COUNT(*)
+  INTO v_docsfound
+  FROM opftddt_main_gs
+  WHERE opftddt_main_id = v_id ;
+
+  IF v_result='' THEN 
+  v_resultado := TO_CHAR(v_docsfound) || '- ' || '@OPFTDDT_Filter_Succeeded@';
+  AD_UPDATE_PINSTANCE(p_PInstance_ID, v_user_id, 'N', 1, v_resultado) ;
+
+
+  ELSE 
+  v_resultado := TO_CHAR(v_docsfound) || '@OPFTDDT_Filter_Succeeded@' || v_result || ' scartate';
+  AD_UPDATE_PINSTANCE(p_PInstance_ID, v_user_id, 'N', 2, v_resultado) ;
+  END IF;
+
+
+EXCEPTION
+  WHEN OTHERS THEN
+    v_ResultStr := '@ERROR=' || SQLERRM;
+    DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+    IF(p_PInstance_ID IS NOT NULL) THEN
+       AD_UPDATE_PINSTANCE(p_PInstance_ID, NULL, 'N',0, v_ResultStr) ;
+    END IF;
+    RETURN;
+END OPFTDDT_FILTER
+]]></body>
+    </function>
+  </database>

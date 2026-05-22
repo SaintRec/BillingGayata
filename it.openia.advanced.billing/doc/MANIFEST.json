@@ -1,0 +1,127 @@
+{
+  "module": "it.openia.advanced.billing",
+  "display_name": "Advanced Billing",
+  "knowledge_root": "doc_md/it.openia.advanced.billing",
+  "entrypoints": [
+    {
+      "id": "chat_guide",
+      "file": "01-user-chat-guide.md",
+      "role": "natural_language_chat",
+      "keywords": [
+        "ventana",
+        "proceso",
+        "boton",
+        "error",
+        "mensaje",
+        "Advanced Billing"
+      ]
+    },
+    {
+      "id": "index",
+      "file": "INDEX.md",
+      "role": "master_index",
+      "keywords": [
+        "Advanced Billing",
+        "it.openia.advanced.billing",
+        "opftddt",
+        "openbravo"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "overview",
+      "file": "00-module-overview.md",
+      "keywords": [
+        "dependencies",
+        "AD_MODULE",
+        "it.openia.advanced.billing"
+      ],
+      "example_user_queries": [
+        "¿Qué dependencias tiene Advanced Billing?"
+      ]
+    },
+    {
+      "id": "data_model",
+      "file": "10-domain-data-model.md",
+      "keywords": [
+        "tables",
+        "opftddt",
+        "opftddt_conf",
+        "opftddt_conf_doctype",
+        "opftddt_main",
+        "opftddt_main_gs",
+        "opftddt_main_gs_discount",
+        "opftddt_main_gs_line"
+      ],
+      "example_user_queries": [
+        "¿Qué tablas define este módulo?"
+      ]
+    },
+    {
+      "id": "windows_menus",
+      "file": "20-functional-windows-menus.md",
+      "keywords": [
+        "window",
+        "menu",
+        "AD_WINDOW",
+        "ventana",
+        "menú"
+      ],
+      "example_user_queries": [
+        "¿Qué ventanas expone el módulo?"
+      ]
+    },
+    {
+      "id": "processes",
+      "file": "30-functional-processes.md",
+      "keywords": [
+        "process",
+        "botón",
+        "proceso",
+        "reporte",
+        "informe"
+      ],
+      "example_user_queries": [
+        "¿Orden de procesos Filter Generate Book en Advanced Billing?"
+      ]
+    },
+    {
+      "id": "java",
+      "file": "40-technical-java-extensions.md",
+      "keywords": [
+        "java",
+        "callout",
+        "process"
+      ],
+      "example_user_queries": [
+        "¿Qué clases Java personalizadas hay?"
+      ]
+    },
+    {
+      "id": "database",
+      "file": "50-technical-db-triggers-functions.md",
+      "keywords": [
+        "trigger",
+        "function",
+        "postgresql"
+      ],
+      "example_user_queries": [
+        "¿Qué triggers define el módulo?"
+      ]
+    },
+    {
+      "id": "frontend",
+      "file": "60-technical-frontend.md",
+      "keywords": [
+        "js",
+        "css",
+        "web"
+      ],
+      "example_user_queries": [
+        "¿Hay recursos web estáticos?"
+      ]
+    }
+  ],
+  "regenerate_command": "python3 generate_module_docs.py it.openia.advanced.billing --general (desde la raíz del repo; añadir --with-ai para narrativa IA)"
+}

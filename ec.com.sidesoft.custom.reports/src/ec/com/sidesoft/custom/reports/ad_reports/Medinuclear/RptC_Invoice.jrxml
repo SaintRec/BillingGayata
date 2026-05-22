@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RptC_Invoice" pageWidth="595" pageHeight="842" columnWidth="568" leftMargin="8" rightMargin="19" topMargin="130" bottomMargin="2">
+	<property name="ireport.zoom" value="0.8264462809917368"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="DOCUMENT_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/home/openbravo/Documentos/DESARROLLO_SIDESOFT/GIT2016/MEDINUCLEAR/Davicom/invoice/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_DESIGN" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+ci.c_invoice_id as "invoice_id"
+, ci.documentno as "factura"
+, TO_CHAR(ci.dateinvoiced,'dd-mon-yyyy') as "fecha_factura"
+, cbp.name as "cliente"
+, cbpl.name as "direccion_cliente"
+, coalesce(cbpl.phone,cbpl.phone2) as "telefono"
+, cbp.taxid as "id_ruc"
+, cpt.name as "condicion_pago"
+, cil.qtyinvoiced as "cantidad"
+, mp.name as "producto"
+, cil.priceactual as "precio"
+, imp.importe_imponible as "parcial"
+, 0 as "descuento"
+, imp.basecero as "basecero"
+, imp.base12 as "tarifa12"
+, imp.iva12 as "iva12"
+, sescr_returntax(ci.dateinvoiced) AS "indice"
+from c_invoice ci
+left join c_bpartner cbp on cbp.c_bpartner_id = ci.c_bpartner_id
+left join c_bpartner_location cbpl on cbpl.c_bpartner_location_id = ci.c_bpartner_location_id and cbpl.isbillto='Y'
+left join c_invoiceline cil on cil.c_invoice_id = ci.c_invoice_id
+left join m_product mp on mp.m_product_id = cil.m_product_id
+left join c_paymentterm cpt on cpt.c_paymentterm_id = ci.c_paymentterm_id
+left join
+(
+
+		SELECT
+		c_invoice_id,
+		SUM(importe_bruto) AS importe_bruto,
+		SUM(importe_imponible) AS importe_imponible,
+		SUM(impuesto) AS impuesto,
+		sum(basecero) as basecero,
+		SUM(BASE12) AS base12,
+		sum(iva) as iva12
+		FROM
+		(select ci.c_invoice_id,
+		((sum(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt end)
+		+ sum((case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end))))
+		as "importe_bruto",
+		((sum((case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt else 0 end) +
+		(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt else 0 end) +
+		(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxamt else 0 end)))) as "importe_imponible",
+		((sum((case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end)))) as "impuesto",
+
+		sum(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt else 0 end) AS basecero,
+		sum(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt else 0 end) AS base12,
+		sum(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end) AS iva
+		from c_invoice ci
+		left join c_invoicelinetax cilt on cilt.c_invoice_id = ci.C_INVOICE_ID
+		left join c_tax ct on ct.c_tax_id = cilt.c_tax_id
+		group by ci.c_invoice_id
+		) impuesto
+		group by c_invoice_id
+
+) imp on imp.c_invoice_id = ci.c_invoice_id
+where ci.docstatus = 'CO'
+AND ci.c_invoice_id = $P{DOCUMENT_ID}
+order by 2, cil.line asc]]>
+	</queryString>
+	<field name="invoice_id" class="java.lang.String"/>
+	<field name="factura" class="java.lang.String"/>
+	<field name="fecha_factura" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="direccion_cliente" class="java.lang.String"/>
+	<field name="telefono" class="java.lang.String"/>
+	<field name="id_ruc" class="java.lang.String"/>
+	<field name="condicion_pago" class="java.lang.String"/>
+	<field name="cantidad" class="java.math.BigDecimal"/>
+	<field name="producto" class="java.lang.String"/>
+	<field name="precio" class="java.math.BigDecimal"/>
+	<field name="parcial" class="java.math.BigDecimal"/>
+	<field name="descuento" class="java.lang.Integer"/>
+	<field name="basecero" class="java.math.BigDecimal"/>
+	<field name="tarifa12" class="java.math.BigDecimal"/>
+	<field name="iva12" class="java.math.BigDecimal"/>
+	<field name="indice" class="java.lang.String"/>
+	<variable name="V_TOTALLINEA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{cantidad}.multiply($F{precio})]]></variableExpression>
+	</variable>
+	<variable name="V_TOTALFACTURA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{parcial}.add($F{iva12})]]></variableExpression>
+	</variable>
+	<columnHeader>
+		<band height="85" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="452" y="20" width="115" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{fecha_factura}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="71" y="20" width="305" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{cliente}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="71" y="35" width="305" height="13"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{direccion_cliente}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="468" y="34" width="100" height="16"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{telefono}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="71" y="48" width="132" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{id_ruc}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="20" width="71" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[NOMBRE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="34" width="71" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIRECCIÓN:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="48" width="70" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[RUC:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="398" y="20" width="54" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[FECHA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="398" y="34" width="70" height="16"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[TELÉFONO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="70" width="72" height="14"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[  CANT.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="71" y="70" width="333" height="14"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DESCRIPCIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="404" y="70" width="88" height="14"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[V. UNITARIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="492" y="70" width="76" height="14"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[V.TOTAL  ]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField pattern="###0;-###0" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="37" height="17"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="72" y="0" width="332" height="17"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{producto}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="492" y="0" width="76" height="17"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{V_TOTALLINEA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement x="404" y="0" width="88" height="17"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{precio}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="131" splitType="Stretch">
+			<subreport>
+				<reportElement x="122" y="19" width="198" height="43" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="INVOICE_ID">
+					<subreportParameterExpression><![CDATA[$P{DOCUMENT_ID}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression class="java.lang.String"><![CDATA[$P{BASE_DESIGN} + "/ec/com/sidesoft/custom/reports/ad_reports/Medinuclear/RptC_SubReportFormPayment.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="209">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="492" y="48" width="76" height="15"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{V_TOTALFACTURA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="492" y="33" width="76" height="15"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{iva12}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="492" y="3" width="76" height="16"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{parcial}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="492" y="19" width="76" height="14"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.Integer"><![CDATA[$F{descuento}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="422" y="3" width="70" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[SUB TOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="422" y="18" width="70" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DESCTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="422" y="33" width="30" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[IVA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="422" y="48" width="70" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="0" y="63" width="567" height="72" forecolor="#FFFFFF"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="88" y="137" width="146" height="20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[POR RADIOLOGÍA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="322" y="137" width="146" height="20"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[CLIENTE]]></text>
+			</staticText>
+			<subreport>
+				<reportElement x="0" y="48" width="422" height="15"/>
+				<subreportParameter name="TOTAL">
+					<subreportParameterExpression><![CDATA[$V{V_TOTALFACTURA}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression class="java.lang.String"><![CDATA[$P{BASE_DESIGN} + "/ec/com/sidesoft/custom/reports/ad_reports/Medinuclear/RptC_SubReportTotalInLetters.jasper"]]></subreportExpression>
+			</subreport>
+			<textField>
+				<reportElement x="452" y="33" width="40" height="15"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[($F{indice}==null?"":$F{indice}) + "%"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="1" y="175" width="233" height="20"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{factura}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

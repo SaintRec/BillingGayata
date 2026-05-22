@@ -1,0 +1,341 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_FILTER_GS">
+    <function name="OPFTDDT_FILTER_GS" type="CLOB">
+      <parameter name="p_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_from_date" type="TIMESTAMP" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_to_date" type="TIMESTAMP" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_c_bpartner_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_billing_schedules" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_issotrx" type="CHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_doctype" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_gs RECORD;
+  v_tax_id VARCHAR2(32);
+  v_freightamt NUMBER;
+  v_badshipments RECORD;
+  v_result text;
+BEGIN
+
+  v_result:='';
+  -- Add Shipments to billing documents
+  INSERT INTO opftddt_main_gs (
+	opftddt_main_gs_id,
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_id,
+	c_bpartner_id,
+	inout_date,
+	m_inout_id,
+	total,
+	grandtotal,
+	freightamt,
+	c_doctype_id,
+	docbasetype,
+	fin_paymentmethod_id,
+	m_pricelist_id,
+	c_paymentterm_id,
+	c_currency_id,
+	paymentrule,
+	c_doctype_invoice_id,
+	c_bpartner_location_id,
+	issotrx, c_activity_id)
+  SELECT get_uuid(),
+	io.ad_client_id,
+	io.ad_org_id,
+	'Y',
+	current_timestamp,
+	io.createdby,
+	current_timestamp,
+	io.updatedby,
+	p_id,
+	io.c_bpartner_id,
+	io.movementdate,
+	io.m_inout_id,
+	sum(ol.priceactual*iol.movementqty) as total,
+	sum(ol.priceactual*iol.movementqty*(1+t.rate/100)) as grandtotal,
+	io.freightamt,
+	io.c_doctype_id,
+	(SELECT dt_ic.docbasetype 
+	 FROM c_doctype dt_ic 
+	 WHERE dt_ic.c_doctype_id = dt2.c_doctypeinvoice_id ), -- docbasetype of invoice for this m_inout
+	o.fin_paymentmethod_id,
+	o.m_pricelist_id,
+	o.c_paymentterm_id,
+	o.c_currency_id,
+	o.paymentrule,
+	dt2.c_doctypeinvoice_id,
+	o.c_bpartner_location_id,
+	o.issotrx,
+	io.c_activity_id
+  FROM m_inout io
+  INNER JOIN c_doctype dt ON dt.c_doctype_id = io.c_doctype_id
+  INNER JOIN c_bpartner bp ON bp.c_bpartner_id = io.c_bpartner_id
+  INNER JOIN m_inoutline iol ON iol.m_inout_id = io.m_inout_id
+  INNER JOIN c_orderline ol ON ol.c_orderline_id = iol.c_orderline_id
+  INNER JOIN c_tax t ON t.c_tax_id = ol.c_tax_id
+  INNER JOIN c_order o ON o.c_order_id = ol.c_order_id
+  INNER JOIN c_doctype dt2 ON dt2.c_doctype_id = o.c_doctype_id
+  INNER JOIN opftddt_conf_doctype c ON c.c_doctype_id = io.c_doctype_id
+  WHERE io.movementdate BETWEEN p_from_date::DATE AND p_TO_DATE::DATE
+    AND CASE WHEN p_c_bpartner_id is null THEN true ELSE io.c_bpartner_id = p_c_bpartner_id END
+    AND CASE WHEN p_billing_schedules is null THEN true ELSE COALESCE(TO_NUMBER(bp.em_opftddt_billing_schedules),365) <= TO_NUMBER(p_billing_schedules) END
+    AND c.isactive = 'Y'
+    AND io.docstatus = 'CO'
+    AND io.issotrx = p_issotrx
+    AND iol.isinvoiced = 'N'
+    AND io.c_doctype_id = p_doctype
+    AND o.ad_org_id = (SELECT ad_org_id FROM opftddt_main WHERE opftddt_main_id = p_id)
+  GROUP BY io.ad_client_id,
+	io.ad_org_id,
+	io.createdby,
+	io.updatedby,
+	io.c_bpartner_id,
+	io.movementdate,
+	io.m_inout_id,
+	io.freightamt,
+	io.c_doctype_id,
+	dt.docbasetype,
+	o.fin_paymentmethod_id,
+	o.m_pricelist_id,
+	o.c_paymentterm_id,
+	dt2.c_doctypeinvoice_id,
+	o.c_currency_id,
+	o.paymentrule,
+	o.c_bpartner_location_id,
+	o.issotrx,
+	io.c_activity_id; 
+
+  -- Check if all selected goods shipments have docbasetype filled
+  FOR v_badshipments IN
+    (SELECT dt.name, gs.opftddt_main_gs_id, io.documentno
+     FROM opftddt_main_gs gs
+     INNER JOIN c_doctype dt ON dt.c_doctype_id = gs.c_doctype_id
+     INNER JOIN m_inout io on io.m_inout_id=gs.m_inout_id
+     WHERE gs.opftddt_main_id = p_id 
+       AND gs.docbasetype IS NULL)
+  LOOP
+    --RAISE_APPLICATION_ERROR(-20000, '@OPFTDDT_filter_o_CheckInvConf@ ' || v_badshipments.name || '.') ;
+    v_result:=v_result || ' ' || v_badshipments.name || ' ' || v_badshipments.documentno;
+    delete from opftddt_main_gs
+    where opftddt_main_gs_id=v_badshipments.opftddt_main_gs_id;
+  
+  END LOOP;
+  
+  -- Ad header lines to billing lines
+  INSERT INTO opftddt_main_gs_line (
+	opftddt_main_gs_line_id,
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_gs_id,
+	m_product_id,
+	description,
+	qty,
+	priceactual,
+	c_tax_id,
+	c_uom_id,
+	linenetamt,
+	seqno)
+  SELECT get_uuid(), * 
+  FROM (
+	SELECT DISTINCT 
+		gs.ad_client_id,
+		gs.ad_org_id,
+		'Y',
+		current_timestamp,
+		gs.createdby, 
+		current_timestamp,
+		gs.updatedby, 
+		gs.opftddt_main_gs_id,
+		null,
+		COALESCE(dt.printname, dt.name) || ': ' || io.documentno || ' - ' || dt2.printname || ': ' || o.documentno,
+		0, 
+		0, 
+		null, 
+		null,
+		0,
+		to_char(io.movementdate, 'YYMMddHHmm') || lpad(io.documentno, 50, '0') || lpad(o.documentno, 50, '0') || '0000000000'
+	FROM m_inout io
+	INNER JOIN m_inoutline iol ON iol.m_inout_id = io.m_inout_id
+	INNER JOIN c_orderline ol ON ol.c_orderline_id = iol.c_orderline_id
+	INNER JOIN c_order o ON o.c_order_id = ol.c_order_id
+	INNER JOIN c_doctype_trl dt2 ON dt2.c_doctype_id = o.c_doctype_id
+	INNER JOIN opftddt_main_gs gs ON gs.m_inout_id = io.m_inout_id
+	INNER JOIN c_doctype_trl dt ON dt.c_doctype_id = io.c_doctype_id
+	INNER JOIN ad_user u on u.ad_user_id = gs.createdby
+	WHERE gs.opftddt_main_id = p_id
+	  AND u.default_ad_language = dt.ad_language
+	  AND iol.isinvoiced = 'N'	   
+   ) foo;
+
+  -- POPULATE LINES
+  INSERT INTO opftddt_main_gs_line (
+	opftddt_main_gs_line_id,
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_gs_id,
+	m_product_id,
+	description,
+	qty,
+	priceactual,
+	c_tax_id,
+	c_uom_id,
+	linenetamt,
+	seqno,
+	m_inoutline_id,
+	c_orderline_id)
+  SELECT get_uuid(), 
+	gs.ad_client_id,
+	gs.ad_org_id,
+	'Y',
+	current_timestamp,
+	gs.createdby, 
+	current_timestamp,
+	gs.updatedby, 
+	gs.opftddt_main_gs_id,
+	iol.m_product_id,
+	coalesce(iol.description,ol.description), 
+	iol.movementqty, 
+	ol.priceactual, 
+	ol.c_tax_id, 
+	iol.c_uom_id,
+	(ol.priceactual*iol.movementqty),
+	to_char(io.movementdate, 'YYMMddHHmm') || lpad(io.documentno, 50, '0') || lpad(o.documentno, 50, '0') || lpad(to_char(iol.line), 10, '0'),
+	iol.m_inoutline_id, ol.c_orderline_id
+  FROM m_inout io
+  INNER JOIN m_inoutline iol ON iol.m_inout_id = io.m_inout_id
+  INNER JOIN c_orderline ol ON ol.c_orderline_id = iol.c_orderline_id
+  INNER JOIN c_order o ON o.c_order_id = ol.c_order_id
+  INNER JOIN c_doctype dt ON dt.c_doctype_id = o.c_doctype_id
+  INNER JOIN opftddt_main_gs gs ON gs.m_inout_id = io.m_inout_id
+  WHERE gs.opftddt_main_id = p_id
+    AND iol.isactive = 'Y'
+    AND iol.isinvoiced = 'N'
+    AND dt.c_doctypeinvoice_id = gs.c_doctype_invoice_id
+  ORDER BY iol.line;
+
+/*
+   -- GENERATE TRANSPORT COSTS LINES
+   FOR v_gs IN ( SELECT bp.em_opftddt_transport_costs_id, bp.em_opftddt_transport_costs,
+			 gs.ad_client_id, gs.ad_org_id, gs.createdby, gs.updatedby, 
+			 gs.opftddt_main_gs_id, gs.freightamt, cdt.transport_costs_id,
+			 cdt.transport_costs
+			FROM opftddt_main_gs gs
+			INNER JOIN c_bpartner bp ON bp.c_bpartner_id = gs.c_bpartner_id
+			INNER JOIN opftddt_conf_doctype cdt ON cdt.c_doctype_id = gs.c_doctype_id
+			WHERE opftddt_main_id = p_id)
+   LOOP
+	-- GET TRANSPORT PRODUCT AND COSTS FROM CUSTOMER
+	IF v_gs.em_opftddt_transport_costs_id IS NOT NULL THEN
+	
+		-- COSTS CHOICE
+		IF v_gs.em_opftddt_transport_costs IS NOT NULL AND v_gs.em_opftddt_transport_costs > 0 THEN			
+			v_freightamt := v_gs.em_opftddt_transport_costs;
+		ELSIF v_gs.freightamt IS NOT NULL AND v_gs.freightamt > 0 THEN
+			v_freightamt := v_gs.freightamt;
+		END IF;
+		IF v_freightamt IS NULL THEN v_freightamt := 0; END IF;
+
+		-- TAX CHOICE
+		v_tax_id := ( SELECT t.c_tax_id
+				FROM m_product p 
+				INNER JOIN c_taxcategory tc ON tc.c_taxcategory_id = p.c_taxcategory_id 
+				INNER JOIN c_tax t ON t.c_taxcategory_id = tc.c_taxcategory_id
+				WHERE p.m_product_id = v_gs.em_opftddt_transport_costs_id
+				AND t.isactive = 'Y'
+				ORDER BY t.isdefault DESC
+				LIMIT 1 );
+
+		IF v_tax_id IS NULL THEN
+			RAISE_APPLICATION_ERROR(-20000, 'No tax defined for c_bpartner.em_opftddt_transport_costs_id = ' || v_gs.em_opftddt_transport_costs_id);
+		END IF;
+
+		-- TRANSPORT LINE CREATION
+		INSERT INTO opftddt_main_gs_line(
+				opftddt_main_gs_line_id, ad_client_id, ad_org_id, isactive, created, 
+				createdby, updated, updatedby, opftddt_main_gs_id, 
+				m_product_id, description, qty, priceactual, c_tax_id, 
+				c_uom_id, linenetamt)
+		VALUES (get_uuid(), v_gs.ad_client_id, v_gs.ad_org_id, 'Y', current_timestamp, 
+			v_gs.createdby, current_timestamp, v_gs.updatedby, v_gs.opftddt_main_gs_id, 
+			v_gs.em_opftddt_transport_costs_id, null, 1, v_freightamt, v_tax_id, 
+			'100', v_freightamt);
+
+	ELSIF v_gs.em_opftddt_transport_costs_id IS NULL AND v_gs.transport_costs_id IS NOT NULL THEN 
+
+		-- COSTS CHOICE
+		IF v_gs.transport_costs IS NOT NULL AND v_gs.transport_costs > 0 THEN			
+			v_freightamt := v_gs.transport_costs;
+		ELSIF v_gs.freightamt IS NOT NULL AND v_gs.freightamt > 0 THEN
+			v_freightamt := v_gs.freightamt;
+		END IF;
+		IF v_freightamt IS NULL THEN v_freightamt := 0; END IF;
+
+		-- TAX CHOICE
+		v_tax_id := ( SELECT t.c_tax_id
+				FROM m_product p 
+				INNER JOIN c_taxcategory tc ON tc.c_taxcategory_id = p.c_taxcategory_id 
+				INNER JOIN c_tax t ON t.c_taxcategory_id = tc.c_taxcategory_id
+				WHERE p.m_product_id = v_gs.transport_costs_id
+				AND t.isactive = 'Y'
+				ORDER BY t.isdefault DESC
+				LIMIT 1 );
+
+		IF v_tax_id IS NULL THEN
+			RAISE_APPLICATION_ERROR(-20000, 'Tax is not defined for opftddt_conf_doctype = ' || v_gs.transport_costs_id);
+		END IF;
+
+		-- TRANSPORT LINE CREATION
+		INSERT INTO opftddt_main_gs_line(
+				opftddt_main_gs_line_id, ad_client_id, ad_org_id, isactive, created, 
+				createdby, updated, updatedby, opftddt_main_gs_id, 
+				m_product_id, description, qty, priceactual, c_tax_id, 
+				c_uom_id, linenetamt)
+		VALUES (get_uuid(), v_gs.ad_client_id, v_gs.ad_org_id, 'Y', current_timestamp, 
+			v_gs.createdby, current_timestamp, v_gs.updatedby, v_gs.opftddt_main_gs_id, 
+			v_gs.transport_costs_id, null, 1, v_freightamt, v_tax_id, 
+			'100', v_freightamt);
+		
+	END IF;
+
+   END LOOP; 
+   */
+
+   return v_result;
+END OPFTDDT_FILTER_GS
+]]></body>
+    </function>
+  </database>

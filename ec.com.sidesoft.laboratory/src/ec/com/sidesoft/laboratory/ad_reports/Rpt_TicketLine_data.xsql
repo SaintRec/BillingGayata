@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+ *************************************************************************
+ * The contents of this file are subject to the Openbravo  Public  License
+ * Version  1.1  (the  "License"),  being   the  Mozilla   Public  License
+ * Version 1.1  with a permitted attribution clause; you may not  use this
+ * file except in compliance with the License. You  may  obtain  a copy of
+ * the License at http://www.openbravo.com/legal/license.html 
+ * Software distributed under the License  is  distributed  on  an "AS IS"
+ * basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+ * License for the specific  language  governing  rights  and  limitations
+ * under the License. 
+ * The Original Code is Openbravo ERP. 
+ * The Initial Developer of the Original Code is Openbravo SLU 
+ * All portions are Copyright (C) 2001-2010 Openbravo SLU 
+ * All Rights Reserved. 
+ * Contributor(s):  ______________________________________.
+ ************************************************************************
+-->
+
+<SqlClass name="RptTicketLineData" package="ec.com.sidesoft.laboratory.ad_reports">
+   <SqlClassComment></SqlClassComment>
+   <SqlMethod name="select" type="preparedStatement" return="multiple">
+      <SqlMethodComment></SqlMethodComment>
+      <Sql>
+      <![CDATA[select
+(select name from c_bpartner where c_bpartner_id = oi.c_bpartner_id) as namefiscal, 
+(select name2 from c_bpartner where c_bpartner_id = oi.c_bpartner_id) as namecomercial, 
+(select URL from c_bpartner where c_bpartner_id = oi.c_bpartner_id) as url, 
+ao.name as nameOrg, 
+oi.taxid, 
+cl.address1, 
+od.documentno, 
+to_char(od.dateordered,'MM-DD-YYYY HH24:MI:SS') as dateordered , 
+coalesce(od.totallines,0) as totallines, 
+coalesce(od.grandtotal,0) - coalesce(od.totallines,0) as iva, 
+coalesce(od.grandtotal,0) as grandtotal, 
+bp.name as nombretercero, 
+bp.taxid as taxidtercero, 
+coalesce(cl2.address1,'')|| ' ' ||coalesce(cl2.address2,'') as direcciontercero, 
+pl.phone as telefonotercero, 
+mp.value, 
+mp.name as nombreproducto, 
+uo.name, 
+coalesce(ol.qtyordered,0) as qtyordered, 
+coalesce(ol.priceactual,0)as priceactual, 
+coalesce(ol.linenetamt,0)as linenetamt 
+,  COALESCE(ci.em_eei_codigo,' ') as codautorizacion 
+,CI.DOCUMENTNO AS factura 
+from c_order od 
+left join ad_org ao on od.ad_org_id = ao.ad_org_id 
+left join ad_orginfo oi on ao.ad_org_id = oi.ad_org_id 
+left join c_location cl on oi.c_location_id = cl.c_location_id 
+left join c_bpartner bp on od.c_bpartner_id = bp.c_bpartner_id 
+left join c_orderline ol on od.c_order_id = ol.c_order_id 
+left join m_product mp on ol.m_product_id = mp.m_product_id 
+left join c_uom uo on ol.c_uom_id = uo.c_uom_id 
+left join c_invoice ci on ci.c_order_id = od.c_order_id 
+left join c_bpartner_location pl on pl.c_bpartner_location_id = od.c_bpartner_location_id 
+left join c_location cl2 on pl.c_location_id = cl2.c_location_id 
+where od.c_order_id= ? 
+		 ]]>
+        </Sql>
+        <Parameter name="c_order_id"/>
+   </SqlMethod>
+   <SqlMethod name="set" type="constant" return="multiple">
+      <SqlMethodComment></SqlMethodComment>
+      <Sql></Sql>
+  </SqlMethod>
+</SqlClass>

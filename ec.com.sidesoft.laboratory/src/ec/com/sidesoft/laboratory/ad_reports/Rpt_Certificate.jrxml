@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_CustomerSurveyLab" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno,
+'Por medio del presente, MEDINUCLEAR certifica  que el (la) paciente ' ||  d.name_lastname || ' con CI. ' || d.identification as  namepatient,
+a.created as dateorder,
+c.name as product
+from c_order a
+left join c_orderline b on b.c_order_id = a.c_order_id
+left join m_product c on c.m_product_id = b.m_product_id
+left join slab_patient d on d.slab_patient_id = a.em_slab_patient_id
+where a.c_order_id = $P{c_order_id}
+and a.docstatus = 'CO'
+order by b.line asc]]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="namepatient" class="java.lang.String"/>
+	<field name="dateorder" class="java.sql.Timestamp"/>
+	<field name="product" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="231" splitType="Stretch">
+			<textField pattern="&apos;Quito, &apos; dd &apos;de&apos; MMMMM &apos;del&apos; yyyy">
+				<reportElement x="75" y="100" width="425" height="20"/>
+				<textElement/>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$F{dateorder}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="75" y="148" width="425" height="20"/>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[CERTIFICADO DE ATENCIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="168" width="425" height="20"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="true" isUnderline="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[A quien interese:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="75" y="188" width="425" height="29"/>
+				<textElement textAlignment="Justified"/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{namepatient}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="75" y="217" width="425" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Se realizó:]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="12" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="131" y="0" width="369" height="12"/>
+				<textElement/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{product}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="191" splitType="Stretch">
+			<staticText>
+				<reportElement x="75" y="62" width="152" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE REMITIDO IESS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="82" width="152" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE PARTICULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="137" width="425" height="20"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Atentamente.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="11" width="425" height="28"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[En nuestro centro de Diagnóstico y permaneció en el mismo desde las: 	             hasta las:]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="227" y="62" width="19" height="10"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="227" y="82" width="19" height="10"/>
+			</rectangle>
+		</band>
+	</summary>
+</jasperReport>

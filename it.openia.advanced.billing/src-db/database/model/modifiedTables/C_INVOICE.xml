@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE C_INVOICE">
+    <table name="C_INVOICE" primaryKey="C_INVOICE_KEY">
+      <column name="EM_OPFTDDT_MAIN_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_OPFTDDT_TARGETDOCTYPE" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <foreign-key foreignTable="C_DOCTYPE" name="EM_OPFTDDT_INVOICE_DOCTYPE">
+        <reference local="EM_OPFTDDT_TARGETDOCTYPE" foreign="C_DOCTYPE_ID"/>
+      </foreign-key>
+      <foreign-key foreignTable="OPFTDDT_MAIN" name="EM_OPFTDDT_INVOICE_MAIN">
+        <reference local="EM_OPFTDDT_MAIN_ID" foreign="OPFTDDT_MAIN_ID"/>
+      </foreign-key>
+    </table>
+  </database>

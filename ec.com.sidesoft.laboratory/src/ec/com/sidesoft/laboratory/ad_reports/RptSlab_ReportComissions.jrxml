@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RptSlab_ReportComissions" pageWidth="1548" pageHeight="595" orientation="Landscape" columnWidth="1548" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="4ec426b4-e577-464d-a420-df78580b68a7">
+	<property name="ireport.zoom" value="1.0000000000000007"/>
+	<property name="ireport.x" value="72"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+	<parameter name="DATEFROM" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATETO" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SLAB_COMMISSIONS_SETUP_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select * from (select
+coalesce(sp.lastname,'') || ' ' || coalesce(sp.name,'') as "paciente"
+,co.documentno as "orden"
+,coalesce(mp.name,'') as "descripcion"
+,coalesce(col.qtyordered,0) as "cantidad"
+,(select name from m_product_category where m_product_category_id = scsp.m_product_category_id) as "categoria"
+,coalesce(sa.name,'') as "plan"
+,'VISITADOR: ' || coalesce(comis.name,scs.name) as "comisionado"
+,coalesce(to_char(co.dateordered,'dd/MM/yyyy'),'') as "fecha"
+,coalesce(col.priceactual,0) as "valor_unitario"
+,coalesce(scsp.percentage,0) as "porcentaje"
+,(coalesce(col.priceactual,0) * coalesce(col.qtyordered,0)) * coalesce(scsp.percentage/100,0) as "comision"
+,co.docstatus as "estado"
+,'FECHA DE IMPRESIÓN: ' || to_char(NOW(),'dd/MM/yyyy') as "fecha_impresión"
+,co.ad_org_id as "organizationid"
+,'VISITADOR' as "tipo_comision"
+, col.description as "detalle"
+from slab_commissions_setup scs
+join c_order co on  scs.c_bpartner_id = co.em_slab_partnervist_id
+join c_orderline col on col.c_order_id = co.c_order_id
+join m_product mp on mp.m_product_id = col.m_product_id
+join m_product_category mpc on mpc.m_product_category_id = mp.m_product_category_id
+left join slab_comm_setup_percentage  scsp on scsp.m_product_category_id = mpc.m_product_category_id and scs.slab_commissions_setup_id = scsp.slab_commissions_setup_id
+join c_bpartner cbp on cbp.c_bpartner_id = co.c_bpartner_id
+left join slab_patient sp on sp.slab_patient_id = co.em_slab_patient_id
+left join c_bpartner comis on (scs.c_bpartner_id = comis.c_bpartner_id)-- es visitador
+left join slab_agreement sa on sa.slab_agreement_id = co.em_slab_agreement_id
+where
+to_date(coalesce(to_char(co.dateordered,'dd/MM/yyyy'),null)) between $P{DATEFROM}  and  $P{DATETO}
+and scs.isvisitor = 'Y'
+and (scs.slab_commissions_setup_id = $P{SLAB_COMMISSIONS_SETUP_ID} or $P{SLAB_COMMISSIONS_SETUP_ID} is null)
+and co.docstatus = 'CO'
+and coalesce(col.discount,0) <=35
+and (co.em_slab_agreement_id IS NULL OR (co.em_slab_agreement_id IS NOT NULL AND sa.commission ='Y'))
+and COALESCE((SELECT sum(psc.outstandingamt) FROM fin_payment_schedule psc WHERE psc.c_order_id = co.c_order_id),0)=0
+
+union all
+select
+coalesce(sp.name,'') || ' ' || coalesce(sp.lastname,'') as "paciente"
+,co.documentno as "orden"
+,coalesce(mp.name,'') as "descripcion"
+,coalesce(col.qtyordered,0) as "cantidad"
+,(select name from m_product_category where m_product_category_id = scsp.m_product_category_id) as "categoria"
+,coalesce(sa.name,'') as "plan"
+,'MEDICO TRATANTE: ' || coalesce(comis.name,scs.name) as "comisionado"
+,coalesce(to_char(co.dateordered,'dd/MM/yyyy'),'') as "fecha"
+,coalesce(col.priceactual,0) as "valor_unitario"
+,coalesce(scsp.percentage,0) as "porcentaje"
+,(coalesce(col.priceactual,0) * coalesce(col.qtyordered,0)) * coalesce(scsp.percentage/100,0) as "comision"
+,co.docstatus as "estado"
+,'FECHA DE IMPRESIÓN: ' || to_char(NOW(),'dd/MM/yyyy') as "fecha_impresión"
+,co.ad_org_id as "organizationid"
+,'MEDICO TRATANTE' as "medico_tratante"
+, col.description as "detalle"
+from slab_commissions_setup scs
+join c_order co on  scs.c_bpartner_id = co.em_slab_partnerdoct_id
+join c_orderline col on col.c_order_id = co.c_order_id
+join m_product mp on mp.m_product_id = col.m_product_id
+join m_product_category mpc on mpc.m_product_category_id = mp.m_product_category_id
+left join slab_comm_setup_percentage  scsp on scsp.m_product_category_id = mpc.m_product_category_id and scs.slab_commissions_setup_id = scsp.slab_commissions_setup_id
+join c_bpartner cbp on cbp.c_bpartner_id = co.c_bpartner_id
+left join slab_patient sp on sp.slab_patient_id = co.em_slab_patient_id
+left join c_bpartner comis on comis.c_bpartner_id = scs.c_bpartner_id -- es medico tratante
+left join slab_agreement sa on sa.slab_agreement_id = co.em_slab_agreement_id
+
+where
+ (SELECT
+    max(p.paymentdate)
+    FROM fin_payment p
+        LEFT JOIN fin_financial_account fa ON p.fin_financial_account_id::text = fa.fin_financial_account_id::text,
+        fin_payment_detail pd
+        JOIN fin_payment_scheduledetail psd ON pd.fin_payment_detail_id::text = psd.fin_payment_detail_id::text
+        LEFT JOIN fin_payment_schedule psi ON psd.fin_payment_schedule_invoice::text = psi.fin_payment_schedule_id::text
+        LEFT JOIN fin_payment_schedule pso ON psd.fin_payment_schedule_order::text = pso.fin_payment_schedule_id::text
+        LEFT JOIN c_order ord ON pso.c_order_id::text = ord.c_order_id::text
+    WHERE p.fin_payment_id::text = pd.fin_payment_id::text
+    AND ord.c_order_ID = co.c_order_ID
+)  BETWEEN $P{DATEFROM}  and  $P{DATETO}
+AND scs.istreatingdoctor = 'Y'
+AND (scs.slab_commissions_setup_id = $P{SLAB_COMMISSIONS_SETUP_ID} OR $P{SLAB_COMMISSIONS_SETUP_ID} is null)
+AND co.docstatus = 'CO'
+and coalesce(col.discount,0) <=35
+and (co.em_slab_agreement_id IS NULL OR (co.em_slab_agreement_id IS NOT NULL AND sa.commission ='Y'))
+and COALESCE((SELECT sum(psc.outstandingamt) FROM fin_payment_schedule psc WHERE psc.c_order_id = co.c_order_id),0)=0
+
+union all
+
+select
+coalesce(sp.name,'') || ' ' || coalesce(sp.lastname,'') as "paciente"
+,co.documentno as "orden"
+,coalesce(mp.name,'') as "descripcion"
+,coalesce(col.qtyordered,0) as "cantidad"
+,(select name from m_product_category where m_product_category_id = scsp.m_product_category_id) as "categoria"
+,coalesce(sa.name,'') as "plan"
+,'DOCTOR: ' || coalesce(comis.name,scs.name) as "comisionado"
+,coalesce(to_char(co.dateordered,'dd/MM/yyyy'),'') as "fecha"
+,coalesce(col.priceactual,0) as "valor_unitario"
+,coalesce(scsp.percentage,0) as "porcentaje"
+,(coalesce(col.priceactual,0) * coalesce(col.qtyordered,0)) * coalesce(scsp.percentage/100,0) as "comision"
+,co.docstatus as "estado"
+,'FECHA DE IMPRESIÓN: ' || to_char(NOW(),'dd/MM/yyyy') as "fecha_impresión"
+,co.ad_org_id as "organizationid"
+,'DOCTOR' as "doctor"
+, col.description as "detalle"
+from slab_commissions_setup scs
+join c_orderline  col  on  scs.c_bpartner_id = col.em_slab_partnerdoctor_id
+join  c_order co on col.c_order_id = co.c_order_id and col.em_slab_partnerdoctor_id = scs.c_bpartner_id
+join m_product mp on mp.m_product_id = col.m_product_id
+join m_product_category mpc on mpc.m_product_category_id = mp.m_product_category_id
+left join slab_comm_setup_percentage  scsp on scsp.m_product_category_id = mpc.m_product_category_id and scs.slab_commissions_setup_id = scsp.slab_commissions_setup_id
+join c_bpartner cbp on cbp.c_bpartner_id = co.c_bpartner_id
+left join slab_patient sp on sp.slab_patient_id = co.em_slab_patient_id
+left join c_bpartner comis on comis.c_bpartner_id = col.em_slab_partnerdoctor_id -- es doctor
+left join slab_agreement sa on sa.slab_agreement_id = co.em_slab_agreement_id
+where
+ (SELECT
+    max(p.paymentdate)
+    FROM fin_payment p
+        LEFT JOIN fin_financial_account fa ON p.fin_financial_account_id::text = fa.fin_financial_account_id::text,
+        fin_payment_detail pd
+        JOIN fin_payment_scheduledetail psd ON pd.fin_payment_detail_id::text = psd.fin_payment_detail_id::text
+        LEFT JOIN fin_payment_schedule psi ON psd.fin_payment_schedule_invoice::text = psi.fin_payment_schedule_id::text
+        LEFT JOIN fin_payment_schedule pso ON psd.fin_payment_schedule_order::text = pso.fin_payment_schedule_id::text
+        LEFT JOIN c_order ord ON pso.c_order_id::text = ord.c_order_id::text
+    WHERE p.fin_payment_id::text = pd.fin_payment_id::text
+    AND ord.c_order_ID = co.c_order_ID
+)  BETWEEN $P{DATEFROM}  and  $P{DATETO}
+and scs.isdoctor = 'Y'
+and (scs.slab_commissions_setup_id = $P{SLAB_COMMISSIONS_SETUP_ID} or $P{SLAB_COMMISSIONS_SETUP_ID} is null)
+and co.docstatus = 'CO'
+and coalesce(col.discount,0) <=35
+and (co.em_slab_agreement_id IS NULL OR (co.em_slab_agreement_id IS NOT NULL AND sa.commission ='Y'))
+and COALESCE((SELECT sum(psc.outstandingamt) FROM fin_payment_schedule psc WHERE psc.c_order_id = co.c_order_id),0)=0
+
+order by 7,15,2 ) as c
+ where categoria is not null]]>
+	</queryString>
+	<field name="paciente" class="java.lang.String"/>
+	<field name="orden" class="java.lang.String"/>
+	<field name="descripcion" class="java.lang.String"/>
+	<field name="cantidad" class="java.math.BigDecimal"/>
+	<field name="categoria" class="java.lang.String"/>
+	<field name="plan" class="java.lang.String"/>
+	<field name="comisionado" class="java.lang.String"/>
+	<field name="fecha" class="java.lang.String"/>
+	<field name="valor_unitario" class="java.math.BigDecimal"/>
+	<field name="porcentaje" class="java.math.BigDecimal"/>
+	<field name="comision" class="java.math.BigDecimal"/>
+	<field name="estado" class="java.lang.String"/>
+	<field name="fecha_impresión" class="java.lang.String"/>
+	<field name="organizationid" class="java.lang.String"/>
+	<field name="tipo_comision" class="java.lang.String"/>
+	<field name="detalle" class="java.lang.String"/>
+	<variable name="totalV_unitario" class="java.math.BigDecimal" resetType="Group" resetGroup="Comisionado" calculation="Sum">
+		<variableExpression><![CDATA[$F{valor_unitario}]]></variableExpression>
+	</variable>
+	<variable name="total_comision" class="java.math.BigDecimal" resetType="Group" resetGroup="Comisionado" calculation="Sum">
+		<variableExpression><![CDATA[$F{comision}]]></variableExpression>
+	</variable>
+	<variable name="grandtotal_unitario" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{valor_unitario}]]></variableExpression>
+	</variable>
+	<variable name="grandtotal_comision" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{comision}]]></variableExpression>
+	</variable>
+	<group name="Comisionado">
+		<groupExpression><![CDATA[$F{comisionado}]]></groupExpression>
+		<groupHeader>
+			<band height="61">
+				<staticText>
+					<reportElement x="0" y="41" width="212" height="20" uuid="5c15f424-388f-4d1b-bf9f-72a35fdc6350"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[PACIENTE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="212" y="41" width="89" height="20" uuid="e47a15bc-db24-42f2-979a-19034dede53e"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[ORDEN]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="301" y="41" width="58" height="20" uuid="4de96eec-6eb3-46a3-b200-7c4aa6f7b10e"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[ESTADO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="359" y="41" width="209" height="20" uuid="6828fed7-86d8-45c4-91c7-713b568437c5"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[DESCRIPCIÓN]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="568" y="41" width="76" height="20" uuid="11a63029-84d4-4526-9913-0c211980455d"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[CANTIDAD]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="644" y="41" width="176" height="20" uuid="2ab9db5b-482e-4706-a02c-b071d0141df5"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[CATEGORÍA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="986" y="41" width="169" height="20" uuid="0f0f50a0-28da-48e9-b005-6b08eda8f3ae"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[PLAN]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1155" y="41" width="94" height="20" uuid="76d38402-e11c-412e-8885-f90cf91ae433"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[FECHA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1249" y="41" width="100" height="20" uuid="f1163eba-ec70-4f79-a4d9-ba60e0200d1d"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[VALOR UNITARIO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1349" y="41" width="100" height="20" uuid="82c25179-a666-4d4e-ba1f-8cb550e0924e"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[PORCENTAJE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1449" y="41" width="99" height="20" uuid="8df0f9eb-e688-4baa-b9de-5cb176ed4089"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[COMISIÓN]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="1548" height="39" uuid="4cc173bd-5618-4132-a128-0a7637923669"/>
+					<box>
+						<pen lineWidth="0.0"/>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{comisionado}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="820" y="41" width="166" height="20" uuid="50a0cac8-a11c-4226-a952-9396401ba401"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[DETALLE]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="20">
+				<staticText>
+					<reportElement x="1155" y="0" width="94" height="20" uuid="db4f7e8e-3aca-4398-99b3-5b4df178d0d1"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="1249" y="0" width="100" height="20" uuid="bf734c52-8e3d-4208-9898-94d3205b00c2"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalV_unitario}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+					<reportElement stretchType="RelativeToBandHeight" x="1449" y="0" width="99" height="20" uuid="8df37e97-ae09-4384-919e-166cb5ad923c"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="9"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{total_comision}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<title>
+		<band height="79" splitType="Stretch">
+			<staticText>
+				<reportElement x="190" y="0" width="1358" height="47" uuid="c05c4d3a-a13a-4855-93b8-5a0f42649261"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="20" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REPORTE DE COMISIONES]]></text>
+			</staticText>
+			<image>
+				<reportElement x="0" y="0" width="190" height="79" uuid="d4bc2a07-11cc-4e5a-a563-0ed310551fb5"/>
+				<imageExpression><![CDATA[org.openbravo.erpCommon.utility.Utility.showImageLogo("yourcompanylegal", $F{organizationid})]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="1155" y="47" width="393" height="32" uuid="da50ed29-0d92-4dfc-8a87-9c026bd3c698"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_impresión}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="212" height="20" uuid="46a5cc4c-0807-4acf-b8dd-6b5e6406214f"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{paciente}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="212" y="0" width="89" height="20" uuid="8cf88ba8-9b79-42e2-89d5-2556f3d6e3fd"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{orden}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="301" y="0" width="58" height="20" uuid="d587dcb3-d4c8-4857-9e0b-25b98608ba0d"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="359" y="0" width="209" height="20" uuid="cb7110ab-b330-4323-91bf-6fc441e2180f"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="568" y="0" width="76" height="20" uuid="674d4e82-4877-4c76-b982-062f9c944390"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="644" y="0" width="176" height="20" uuid="997846fa-fac7-4854-b8d4-0f45fd3d1f5e"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{categoria}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="986" y="0" width="169" height="20" uuid="29d9f7a2-af62-4cbc-ad6d-e89b2fd3f508"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{plan}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1155" y="0" width="94" height="20" uuid="2887dcb2-faf0-45f4-8d2b-63249ff49a18"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1249" y="0" width="100" height="20" uuid="20ba8387-ef7c-41e0-a1aa-04c47d69e5a4"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{valor_unitario}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1349" y="0" width="100" height="20" uuid="1f47dc2b-ded6-4f34-8aab-07c9d39d4313"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{porcentaje}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="1449" y="0" width="99" height="20" uuid="e92da87c-da4f-445d-9b7e-3fcab0f186a8"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{comision}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="820" y="0" width="166" height="20" uuid="0d9bd04f-ddfa-4cb1-8b84-5e9c00585ec2"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{detalle}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="20">
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="1249" y="0" width="100" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="f1ee051b-d896-4712-bc9d-b852172fe959"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="9" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{grandtotal_unitario}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="1449" y="0" width="99" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="85237ab9-3814-4d76-9027-c7b95444211e"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="9" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{grandtotal_comision}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="1155" y="0" width="94" height="20" uuid="f1a4648f-f797-442c-af98-c3c0ea0d4729"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

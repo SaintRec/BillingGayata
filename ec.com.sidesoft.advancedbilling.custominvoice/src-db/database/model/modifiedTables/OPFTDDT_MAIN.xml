@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE OPFTDDT_MAIN">
+    <table name="OPFTDDT_MAIN" primaryKey="OPFTDDT_MAIN_K">
+      <column name="EM_SABCI_INCOICE_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SABCI_RELATE_INVOICE" primaryKey="false" required="false" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SABCI_ACTION_RELATEINVOICE" primaryKey="false" required="false" type="VARCHAR" size="60" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <foreign-key foreignTable="C_INVOICE" name="EM_SABCI_INCOICE_ID">
+        <reference local="EM_SABCI_INCOICE_ID" foreign="C_INVOICE_ID"/>
+      </foreign-key>
+      <check name="EM_SABCI_RELATE_INVOICE_CHECK"><![CDATA[EM_SABCI_RELATE_INVOICE IN ('Y', 'N')]]></check>
+    </table>
+  </database>

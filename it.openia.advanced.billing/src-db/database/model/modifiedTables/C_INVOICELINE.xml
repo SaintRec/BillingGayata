@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE C_INVOICELINE">
+    <table name="C_INVOICELINE" primaryKey="C_INVOICELINE_KEY">
+      <column name="EM_OPFTDDT_MAIN_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_OPFTDDT_MAIN_GS_LINE_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <foreign-key foreignTable="OPFTDDT_MAIN" name="EM_OPFTDDT_C_INVOICELINE_MAIN">
+        <reference local="EM_OPFTDDT_MAIN_ID" foreign="OPFTDDT_MAIN_ID"/>
+      </foreign-key>
+      <foreign-key foreignTable="OPFTDDT_MAIN_GS_LINE" name="EM_OPFTDDT_INVL_MGSLINE_FK">
+        <reference local="EM_OPFTDDT_MAIN_GS_LINE_ID" foreign="OPFTDDT_MAIN_GS_LINE_ID"/>
+      </foreign-key>
+    </table>
+  </database>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_ORDER_ISAGREEMENT_TRG">
+    <trigger name="SLAB_ORDER_ISAGREEMENT_TRG" table="C_ORDER" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+  v_Doctype_ID VARCHAR2(32) ;
+
+BEGIN
+    
+    IF AD_isTriggerEnabled()='N' THEN RETURN;
+    END IF;
+
+    IF (INSERTING OR UPDATING) THEN
+
+		IF (:NEW.issotrx = 'Y' AND :NEW.EM_Slab_Isagreement = 'Y') THEN
+			--Es Convenio
+			SELECT dt.c_doctype_id
+			INTO v_Doctype_ID
+			FROM c_doctype dt
+			WHERE dt.ad_client_id = :new.ad_client_id
+			AND dt.docbasetype IN ('SOO', 'POO')
+			AND (AD_ISORGINCLUDED(:new.ad_org_id,dt.ad_org_id, :new.ad_client_id) <> '-1' OR COALESCE(:new.ad_org_id,'-1')='-1')
+			AND dt.c_doctype_id IN (SELECT c_doctype_id FROM sdtu_doctype WHERE ad_user_id = :new.createdby)
+			AND dt.issotrx = 'Y' AND dt.EM_Sswh_Iscustomer = 'Y';
+		ELSE
+			--Es Particular
+			SELECT dt.c_doctype_id
+			INTO v_Doctype_ID
+			FROM c_doctype dt
+			WHERE dt.ad_client_id = :new.ad_client_id
+			AND dt.docbasetype IN ('SOO', 'POO')
+			AND (AD_ISORGINCLUDED(:new.ad_org_id,dt.ad_org_id, :new.ad_client_id) <> '-1' OR COALESCE(:new.ad_org_id,'-1')='-1')
+			AND dt.c_doctype_id IN (SELECT c_doctype_id FROM sdtu_doctype WHERE ad_user_id = :new.createdby)
+			AND dt.issotrx = 'Y' AND dt.EM_Sswh_Iscustomer = 'N';
+        END IF;  
+		IF v_Doctype_ID IS NOT NULL THEN
+			:NEW.c_doctypetarget_id := v_Doctype_ID;	
+		END IF;
+    END IF;    
+
+END SLAB_ORDER_ISAGREEMENT_TRG
+]]></body>
+    </trigger>
+  </database>

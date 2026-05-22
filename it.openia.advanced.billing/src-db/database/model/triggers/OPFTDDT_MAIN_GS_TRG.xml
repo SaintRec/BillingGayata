@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER OPFTDDT_MAIN_GS_TRG">
+    <trigger name="OPFTDDT_MAIN_GS_TRG" table="OPFTDDT_MAIN_GS" fires="before" insert="true" update="false" delete="true" foreach="row">
+      <body><![CDATA[  /* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_status VARCHAR2(60);
+BEGIN
+ 
+  IF AD_isTriggerEnabled()='N' THEN RETURN;
+  END IF;
+
+  -- Get the billing status
+  IF DELETING THEN
+    SELECT status INTO v_status
+    FROM opftddt_main WHERE opftddt_main_id = :OLD.opftddt_main_id;
+  ELSE
+    SELECT status INTO v_status
+    FROM opftddt_main WHERE opftddt_main_id = :NEW.opftddt_main_id;
+  END IF;
+
+  -- If not in Draft, don't allow any changes
+  IF v_status <> 'D' THEN
+    RAISE_APPLICATION_ERROR(-20000, '@OPFTDDT_main_gs_trg_NotInDraft@') ;
+  END IF;
+
+  -- Update the billing document count
+  IF DELETING THEN
+    UPDATE opftddt_main
+    SET doccount = (SELECT doccount-1 FROM opftddt_main WHERE opftddt_main_id = :OLD.opftddt_main_id)
+    WHERE opftddt_main_id = :OLD.opftddt_main_id;
+  ELSE
+    UPDATE opftddt_main
+    SET doccount = (SELECT doccount+1 FROM opftddt_main WHERE opftddt_main_id = :NEW.opftddt_main_id)
+    WHERE opftddt_main_id = :NEW.opftddt_main_id;
+  END IF;
+ 
+  END OPFTDDT_MAIN_GS_TRG
+]]></body>
+    </trigger>
+  </database>

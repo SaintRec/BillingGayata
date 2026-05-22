@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RptC_InvoiceCreditNote" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="121" bottomMargin="467">
+	<property name="ireport.zoom" value="1.1000000000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="DOCUMENT_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+ci.c_invoice_id as "invoice_id"
+, ci.documentno as "factura"
+, to_char(ci.dateinvoiced,'dd/MM/yyyy') as "fecha_factura"
+, cbp.name as "cliente"
+, cbpl.name as "direccion_cliente"
+, coalesce(cbpl.phone,cbpl.phone2) as "telefono"
+, cbp.taxid as "id_ruc"
+, cpt.name as "condicion_pago"
+, cil.qtyinvoiced as "cantidad"
+, mp.name as "producto"
+, cil.priceactual as "precio"
+, imp.importe_imponible as "parcial"
+, 0 as "descuento"
+, imp.basecero as "basecero"
+, imp.base12 as "tarifa12"
+, imp.iva12 as "iva12"
+, coalesce(ci.poreference,'001-001-99999999') as ref_factura
+
+from c_invoice ci
+left join c_bpartner cbp on cbp.c_bpartner_id = ci.c_bpartner_id
+left join c_bpartner_location cbpl on cbpl.c_bpartner_location_id = ci.c_bpartner_location_id and cbpl.isbillto='Y'
+left join c_invoiceline cil on cil.c_invoice_id = ci.c_invoice_id
+left join m_product mp on mp.m_product_id = cil.m_product_id
+left join c_paymentterm cpt on cpt.c_paymentterm_id = ci.c_paymentterm_id
+--left join c_invoice nci on nci.c_invoice_id = ci.em_eei_ref_inv_id
+left join
+(
+
+		SELECT
+		c_invoice_id,
+		SUM(importe_bruto) AS importe_bruto,
+		SUM(importe_imponible) AS importe_imponible,
+		SUM(impuesto) AS impuesto,
+		sum(basecero) as basecero,
+		SUM(BASE12) AS base12,
+		sum(iva) as iva12
+		FROM
+		(select ci.c_invoice_id,
+		((sum(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt end)
+		+ sum((case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end))))
+		as "importe_bruto",
+		((sum((case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt else 0 end) +
+		(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt else 0 end) +
+		(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxamt else 0 end)))) as "importe_imponible",
+		((sum((case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end)))) as "impuesto",
+
+		sum(case when IsTaxDeductable='Y' and ct.rate = 0 then cilt.taxbaseamt else 0 end) AS basecero,
+		sum(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxbaseamt else 0 end) AS base12,
+		sum(case when IsTaxDeductable='Y' and ct.rate <> 0 then cilt.taxamt else 0 end) AS iva
+		from c_invoice ci
+		left join c_invoicelinetax cilt on cilt.c_invoice_id = ci.C_INVOICE_ID
+		left join c_tax ct on ct.c_tax_id = cilt.c_tax_id
+		group by ci.c_invoice_id
+		) impuesto
+		group by c_invoice_id
+
+) imp on imp.c_invoice_id = ci.c_invoice_id
+where ci.docstatus = 'CO' AND
+ci.c_invoice_id =  $P{DOCUMENT_ID}
+order by 1]]>
+	</queryString>
+	<field name="invoice_id" class="java.lang.String"/>
+	<field name="factura" class="java.lang.String"/>
+	<field name="fecha_factura" class="java.lang.String"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="direccion_cliente" class="java.lang.String"/>
+	<field name="telefono" class="java.lang.String"/>
+	<field name="id_ruc" class="java.lang.String"/>
+	<field name="condicion_pago" class="java.lang.String"/>
+	<field name="cantidad" class="java.math.BigDecimal"/>
+	<field name="producto" class="java.lang.String"/>
+	<field name="precio" class="java.math.BigDecimal"/>
+	<field name="parcial" class="java.math.BigDecimal"/>
+	<field name="descuento" class="java.lang.Integer"/>
+	<field name="basecero" class="java.math.BigDecimal"/>
+	<field name="tarifa12" class="java.math.BigDecimal"/>
+	<field name="iva12" class="java.math.BigDecimal"/>
+	<field name="ref_factura" class="java.lang.String"/>
+	<variable name="V_TOTALLINEA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{cantidad}.multiply($F{precio})]]></variableExpression>
+	</variable>
+	<variable name="V_TOTALFACTURA" class="java.math.BigDecimal">
+		<variableExpression><![CDATA[$F{parcial}.add($F{iva12})]]></variableExpression>
+	</variable>
+	<columnHeader>
+		<band height="99" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="365" y="8" width="130" height="15"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{fecha_factura}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="76" y="8" width="247" height="13"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{cliente}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="79" y="27" width="244" height="20"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{direccion_cliente}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="366" y="27" width="112" height="15"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{telefono}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="80" y="48" width="112" height="13"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{id_ruc}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="370" y="48" width="195" height="20"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{ref_factura}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField pattern="###0" isBlankWhenNull="true">
+				<reportElement x="25" y="0" width="42" height="13"/>
+				<textElement textAlignment="Right">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="79" y="0" width="354" height="13"/>
+				<textElement>
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{producto}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement x="516" y="0" width="61" height="13"/>
+				<textElement textAlignment="Right">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{V_TOTALLINEA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="447" y="0" width="55" height="13"/>
+				<textElement textAlignment="Right">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{precio}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="56" splitType="Stretch">
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement x="516" y="37" width="61" height="13"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{V_TOTALFACTURA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement x="516" y="18" width="61" height="13"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{iva12}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+				<reportElement x="516" y="0" width="61" height="13"/>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font fontName="Courier 10 Pitch" size="11"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{parcial}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

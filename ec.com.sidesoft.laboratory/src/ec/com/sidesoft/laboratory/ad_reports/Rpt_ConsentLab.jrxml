@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_CustomerSurveyLab" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="170"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno, b.name_lastname as name, a.created as dateorder, b.age
+from c_order a
+left join slab_patient b on b.slab_patient_id = a.em_slab_patient_id
+where a.c_order_id = $P{c_order_id}
+and a.docstatus='CO']]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="dateorder" class="java.sql.Timestamp"/>
+	<field name="age" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="700" splitType="Stretch">
+			<textField>
+				<reportElement x="399" y="92" width="101" height="20"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{documentno}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="304" y="92" width="95" height="20"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Documento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="127" width="425" height="20"/>
+				<textElement textAlignment="Center">
+					<font size="10" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[CONSENTIMIENTO PARA EL USO DE CONTRASTE INTRAVENOSO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="157" width="425" height="20"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="true" isUnderline="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[¿QUE ES EL MEDIO DE CONTRASTE?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="416" width="425" height="20"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[POR FAVOR LLENE LOS DATOS SOLICITADOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="436" width="425" height="56"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Luego de leer este formulario doy el consentimiento para recibir la inyección del medio de contraste.
+Acepto que a apesar de que se tome las precausiones necesarias durante el examen, no pueden garantizar que no se puedan presentarse complicaciones.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="501" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NOMBRE Y APELLIDOS DEL PACIENTE....................................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="541" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FECHA....................................................................................................................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="561" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EDAD........................................................................................................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="581" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FIRMA PACIENTE......................................................................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="601" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FIRMA DEL FAMILIAR................................................................................................]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="216" width="425" height="40"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Luego de haber recibido la inyección probablemente usted experimente una sensación de calor en su cuerpo, esta sensación desaparecerá rápidamente y no volverá a sentir.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="256" width="425" height="15"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Existe otras sensaciones como nauseas, pero estas son pasajeras.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="177" width="425" height="39"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Es un liquido que contiene yodo el mismo que será inyectado en vena y nos ayudara a mostrar las partes de su cuerpo que van a ser examinadas, bajo el procedimiento solicitado.
+]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="271" width="425" height="28"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Con menos frecuencia se podrán presentar una reacción alérjica en la piel, hinchazón en los ojos o en los labios, estornudos o dificultad para respirar.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="299" width="425" height="29"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[De presentarse uno de estos inconvenientes, disponemos de medicamentos para tratarlos.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="328" width="425" height="88"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="10" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Podría existir otras situaciones que pueden ser complejas, sin embargo las estadísticas medicas indican que incidencia de complicaciones serian escasas pero explicar todas las situaciones serian un tanto confuso para el paciente que va a recibir la inyección del medio de contraste, su medico personal esta enterado de las posibles complicaciones, reconoce que la información diagnostica que se obtiene es mas importante que el riesgo mínimo que se corre al realizar este procedimiento.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="521" width="425" height="20"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[.....................................................................................................................................................]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="291" y="498" width="209" height="41"/>
+				<textElement/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="122" y="539" width="100" height="15"/>
+				<textElement/>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$F{dateorder}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="122" y="559" width="100" height="20"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{age}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

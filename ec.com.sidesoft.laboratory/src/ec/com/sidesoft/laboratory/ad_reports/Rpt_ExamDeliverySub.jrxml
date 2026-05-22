@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_ExamDeliverySub" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.1000000000000005"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="68"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno, a.dateordered as dateorder, b.name as org,
+m.name  as product,
+d.name_lastname as patient,
+'AUTORIZO a los médicos del Servicio de Imagen del Centro de Diagnostico Medico MEDINUCLEAR a realizarme una ' || m.name as  authorizacion, d.Birthdate, d.weight,sescr_years_month(d.Birthdate,to_date(a.dateordered),to_char('Y')) as age,
+case when d.taxidtype = 'CI' then 'Cédula ' || d.identification
+        when d.taxidtype = 'PA' then 'Pasaporte ' || d.identification end as identification,
+replace(to_char(c.em_slab_diagnostictext),'	','  ') as diagnostic,
+p1.name as doctor,
+pl.description as entity,
+p2.name as profesional
+from c_order a
+left join c_orderline c on c.c_order_id = a.c_order_id
+left join m_product m on m.m_product_id = c.m_product_id
+left join ad_org b on b.ad_org_id = a.ad_org_id
+left join slab_patient d on d.slab_patient_id = a.em_slab_patient_id
+left join slab_agreement  e on e.slab_agreement_id = a.em_slab_agreement_id
+left join c_bpartner p1 on p1.c_bpartner_id = a.em_slab_partnerdoct_id
+left join m_pricelist pl on pl.m_pricelist_id = a.m_pricelist_id
+left join c_bpartner p2 on p2.c_bpartner_id = c.em_slab_partnerdoctor_id
+where a.c_order_id = $P{c_order_id}]]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="dateorder" class="java.sql.Timestamp"/>
+	<field name="org" class="java.lang.String"/>
+	<field name="product" class="java.lang.String"/>
+	<field name="patient" class="java.lang.String"/>
+	<field name="authorizacion" class="java.lang.String"/>
+	<field name="birthdate" class="java.sql.Timestamp"/>
+	<field name="weight" class="java.lang.String"/>
+	<field name="age" class="java.lang.String"/>
+	<field name="identification" class="java.lang.String"/>
+	<field name="diagnostic" class="java.lang.String"/>
+	<field name="doctor" class="java.lang.String"/>
+	<field name="entity" class="java.lang.String"/>
+	<field name="profesional" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band/>
+	</title>
+	<pageHeader>
+		<band height="95" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="331" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="74" y="163" width="423" height="22"/>
+				<textElement textAlignment="Justified">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{diagnostic}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="72" y="55" width="102" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NOMBRE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="72" y="90" width="102" height="24"/>
+				<textElement textAlignment="Left">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO. ORDEN SERVICIO]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="174" y="55" width="323" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{patient}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement positionType="Float" x="72" y="68" width="423" height="1" forecolor="#FFFFFF"/>
+			</line>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="174" y="27" width="323" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$F{dateorder}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="72" y="6" width="425" height="21"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[INFORME (CE) RADIOLOGIA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="72" y="27" width="102" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FECHA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="72" y="41" width="102" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[DOCUMENTO]]></text>
+			</staticText>
+			<textField>
+				<reportElement positionType="Float" x="347" y="90" width="148" height="12"/>
+				<textElement/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{entity}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="368" y="41" width="40" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EDAD:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="286" y="90" width="61" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EMPRESA]]></text>
+			</staticText>
+			<line>
+				<reportElement positionType="Float" x="72" y="85" width="423" height="1" forecolor="#FFFFFF"/>
+			</line>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="174" y="90" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{documentno}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="174" y="41" width="194" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{identification}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="410" y="41" width="87" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{age}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="72" y="69" width="102" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PROCEDIMIENTO]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="174" y="69" width="323" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{product}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement positionType="Float" x="74" y="114" width="423" height="1"/>
+			</line>
+			<staticText>
+				<reportElement positionType="Float" x="72" y="124" width="425" height="17"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[DESCRIPCIÓN DEL ESTUDIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" x="72" y="141" width="102" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[REMITE]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement positionType="Float" x="174" y="141" width="323" height="12"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{doctor}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="72" y="309" width="423" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="10" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Firma Profesional]]></text>
+			</staticText>
+			<break>
+				<reportElement positionType="Float" x="0" y="323" width="100" height="1"/>
+			</break>
+			<textField>
+				<reportElement positionType="Float" x="73" y="295" width="422" height="12"/>
+				<textElement/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{profesional}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="67" splitType="Stretch"/>
+	</pageFooter>
+	<lastPageFooter>
+		<band/>
+	</lastPageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+	<noData>
+		<band/>
+	</noData>
+</jasperReport>

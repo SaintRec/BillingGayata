@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_VALIDATENUMBERLINES_TRG">
+    <trigger name="SLAB_VALIDATENUMBERLINES_TRG" table="C_ORDER" fires="after" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+v_countpartner NUMBER;
+v_em_slab_orderlines NUMBER;
+v_numberlines NUMBER;
+
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN RETURN;
+   END IF;
+
+   IF (INSERTING or UPDATING) THEN
+
+   If(:new.issotrx = 'Y' and (:new.docstatus = 'CO' or :new.em_slab_cpaymntinvoice = 'Y'))Then
+
+	--Valida el número de líneas de la configuración
+	select em_slab_orderlines
+	into v_em_slab_orderlines
+	from ad_org
+	where ad_org_id = :new.ad_org_id;
+
+	--Numero de lineas de orden
+	select count(c_orderline_id)
+	into v_numberlines
+	from c_orderline
+	where c_order_id = :new.c_order_id;
+
+	--Valida si esta vacio el campo número de líneas en la organización
+	If(v_em_slab_orderlines is null)Then
+		RAISE_APPLICATION_ERROR(-20000,'@No se ha configurado el número de líneas para esta Organización@');
+	End If;
+
+	--Valida si el número de líneas sobrepasa al permitido por la organización
+	If(v_numberlines > v_em_slab_orderlines)Then
+		RAISE_APPLICATION_ERROR(-20000, '@El pedido sobrepasa el número de líneas permitido@');
+	End If;
+
+   End If;
+   
+   END IF;  
+
+   END SLAB_VALIDATENUMBERLINES_TRG
+]]></body>
+    </trigger>
+  </database>

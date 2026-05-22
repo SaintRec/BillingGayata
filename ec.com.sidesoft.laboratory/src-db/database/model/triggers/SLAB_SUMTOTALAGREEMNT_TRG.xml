@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_SUMTOTALAGREEMNT_TRG">
+    <trigger name="SLAB_SUMTOTALAGREEMNT_TRG" table="C_ORDERLINE" fires="before" insert="true" update="true" delete="true" foreach="row">
+      <body><![CDATA[
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN RETURN;
+   END IF;
+
+   IF (INSERTING) THEN
+     
+       update c_order
+       set em_slab_totalinsurance = em_slab_totalinsurance + :new.linenetamt,
+           em_slab_totalaffiliate = em_slab_totalaffiliate + :new.em_slab_totalcopayment
+        where c_order_id = :new.c_order_id;
+
+   ELSIF (UPDATING) THEN
+	update c_order
+       set em_slab_totalinsurance = em_slab_totalinsurance + (:new.linenetamt - :old.linenetamt),
+           em_slab_totalaffiliate = em_slab_totalaffiliate + (:new.em_slab_totalcopayment - :old.em_slab_totalcopayment)
+        where c_order_id = :new.c_order_id;
+       
+   ELSIF (DELETING) THEN   
+
+	update c_order
+       set em_slab_totalinsurance = em_slab_totalinsurance - :old.linenetamt,
+           em_slab_totalaffiliate = em_slab_totalaffiliate - :old.em_slab_totalcopayment
+        where c_order_id = :old.c_order_id;
+   
+   END IF;  
+
+   END SLAB_SUMTOTALAGREEMNT_TRG
+]]></body>
+    </trigger>
+  </database>

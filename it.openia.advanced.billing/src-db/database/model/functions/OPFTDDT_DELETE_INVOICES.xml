@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_DELETE_INVOICES">
+    <function name="OPFTDDT_DELETE_INVOICES" type="NULL">
+      <parameter name="p_pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_ResultStr VARCHAR2(2000) := '';
+  v_record_id VARCHAR2(32);
+  v_user_id VARCHAR2(32);
+  v_remaining NUMBER;
+BEGIN
+  AD_UPDATE_PINSTANCE( p_PInstance_ID, NULL, 'Y', NULL, NULL );
+ 
+  -- Get record ID
+  SELECT Record_ID, CreatedBy
+  INTO v_record_id, v_user_id
+  FROM AD_PInstance
+  WHERE AD_PInstance_ID = p_pinstance_id;
+
+  
+   -- Update lines of Tab 'Lines' of the Order
+
+    Update c_orderline set em_opftddt_main_gs_line_id = null
+  where c_orderline_id in (SELECT omgl.c_orderline_id
+					FROM opftddt_main om
+					left join opftddt_main_gs omg on omg.opftddt_main_id = om.opftddt_main_id 
+					left join opftddt_main_gs_line omgl on  omgl.opftddt_main_gs_id = omg.opftddt_main_gs_id
+					WHERE om.opftddt_main_id = v_record_id);
+
+  -- Update lines of Tab 'Lines to Bill'  
+  Update opftddt_main_gs_line set status ='N' 
+  where opftddt_main_gs_line_id in (SELECT em_opftddt_main_gs_line_id
+					FROM c_invoiceline
+					WHERE em_opftddt_main_id = v_record_id);
+ 
+  -- Delete all created Invoice Lines for Draft invoices
+  DELETE FROM c_invoiceline
+  WHERE c_invoice_id IN (SELECT c_invoice_id
+			 FROM c_invoice
+			 WHERE em_opftddt_main_id = v_record_id
+			   AND docstatus NOT IN ('CO','CL') );
+
+  -- Delete all created Invoice Discounts for Draft invoices
+  DELETE FROM c_invoice_discount
+  WHERE c_invoice_id IN (SELECT c_invoice_id
+			 FROM c_invoice
+			 WHERE em_opftddt_main_id = v_record_id
+			   AND docstatus NOT IN ('CO','CL') );
+
+  -- Delete all created Draft Invoices
+  DELETE FROM c_invoice
+  WHERE em_opftddt_main_id = v_record_id
+    AND docstatus NOT IN ('CO','CL');
+    
+  -- Set the billing status to Draft
+  UPDATE opftddt_main
+  SET status = 'D'
+  WHERE opftddt_main_id = v_record_id ;
+
+  -- Count the remaining (already completed invoices)
+  SELECT COUNT(*) INTO v_remaining
+  FROM c_invoice
+  WHERE em_opftddt_main_id = v_record_id ;
+
+  IF v_remaining > 0 THEN
+    AD_UPDATE_PINSTANCE( p_PInstance_ID, v_user_id, 'N', 2, TO_CHAR(v_remaining) || ' @OPFTDDT_Delete_Remaining@' );
+  ELSE
+    AD_UPDATE_PINSTANCE( p_PInstance_ID, v_user_id, 'N', 1, '@OPFTDDT_Delete_Succeeded@' );
+  END IF;
+ 
+EXCEPTION
+  WHEN OTHERS THEN
+    v_ResultStr := '@ERROR=' || SQLERRM;
+    DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+    IF(p_PInstance_ID IS NOT NULL) THEN
+      AD_UPDATE_PINSTANCE( p_PInstance_ID, NULL, 'N', 0, v_ResultStr ) ;
+    END IF;
+    RETURN;
+END OPFTDDT_DELETE_INVOICES
+]]></body>
+    </function>
+  </database>

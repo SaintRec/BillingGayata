@@ -1,0 +1,130 @@
+{
+  "module": "ec.com.sidesoft.laboratory",
+  "display_name": "Laboratory",
+  "knowledge_root": "doc_md/ec.com.sidesoft.laboratory",
+  "entrypoints": [
+    {
+      "id": "chat_guide",
+      "file": "01-user-chat-guide.md",
+      "role": "natural_language_chat",
+      "keywords": [
+        "ventana",
+        "proceso",
+        "boton",
+        "error",
+        "mensaje",
+        "Laboratory"
+      ]
+    },
+    {
+      "id": "index",
+      "file": "INDEX.md",
+      "role": "master_index",
+      "keywords": [
+        "Laboratory",
+        "ec.com.sidesoft.laboratory",
+        "slab",
+        "openbravo"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "overview",
+      "file": "00-module-overview.md",
+      "keywords": [
+        "dependencies",
+        "AD_MODULE",
+        "ec.com.sidesoft.laboratory"
+      ],
+      "example_user_queries": [
+        "¿Qué dependencias tiene Laboratory?"
+      ]
+    },
+    {
+      "id": "data_model",
+      "file": "10-domain-data-model.md",
+      "keywords": [
+        "tables",
+        "slab",
+        "slab_agreement",
+        "slab_agreementline",
+        "slab_cie",
+        "slab_cieline",
+        "slab_comm_setup_percentage",
+        "slab_commissions_setup",
+        "slab_hmlg_agreemt",
+        "slab_patient"
+      ],
+      "example_user_queries": [
+        "¿Qué es SLAB_AGREEMENT?"
+      ]
+    },
+    {
+      "id": "windows_menus",
+      "file": "20-functional-windows-menus.md",
+      "keywords": [
+        "window",
+        "menu",
+        "AD_WINDOW",
+        "ventana",
+        "menú"
+      ],
+      "example_user_queries": [
+        "¿Dónde está la ventana Convenios?"
+      ]
+    },
+    {
+      "id": "processes",
+      "file": "30-functional-processes.md",
+      "keywords": [
+        "process",
+        "botón",
+        "proceso",
+        "reporte",
+        "informe"
+      ],
+      "example_user_queries": [
+        "¿Qué hace Delivery en laboratorio?",
+        "¿Cuántos informes tiene laboratory?"
+      ]
+    },
+    {
+      "id": "java",
+      "file": "40-technical-java-extensions.md",
+      "keywords": [
+        "java",
+        "callout",
+        "process"
+      ],
+      "example_user_queries": [
+        "¿Qué clases Java personalizadas hay?"
+      ]
+    },
+    {
+      "id": "database",
+      "file": "50-technical-db-triggers-functions.md",
+      "keywords": [
+        "trigger",
+        "function",
+        "postgresql"
+      ],
+      "example_user_queries": [
+        "¿Qué triggers define el módulo?"
+      ]
+    },
+    {
+      "id": "frontend",
+      "file": "60-technical-frontend.md",
+      "keywords": [
+        "js",
+        "css",
+        "web"
+      ],
+      "example_user_queries": [
+        "¿Hay recursos web estáticos?"
+      ]
+    }
+  ],
+  "regenerate_command": "python3 generate_module_docs.py ec.com.sidesoft.laboratory --general (desde la raíz del repo; añadir --with-ai para narrativa IA)"
+}

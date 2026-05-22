@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_ConsentExam" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="151"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_DESIGN" class="java.lang.String">
+		<defaultValueExpression><![CDATA["src"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno, a.created as dateorder, b.name as org,
+'Usted se va  realizar un ' ||
+m.name || ', que durará aproximadamente ............ minutos, durante la cual para obtener unas imágenes de calidad, es imprescindible que permanezca lo mas quieto posible y siga con atención las indicaciones del Personal Sanitario que realice la exploración.' as product,
+d.name_lastname as patient,
+m.name,
+'AUTORIZO a los médicos del Servicio de Imagen del Centro de Diagnostico Medico MEDINUCLEAR a realizarme una ' || m.name as  authorizacion, d.Birthdate, d.weight
+from c_order a
+left join c_orderline c on c.c_order_id = a.c_order_id
+left join m_product m on m.m_product_id = c.m_product_id
+left join ad_org b on b.ad_org_id = a.ad_org_id
+left join slab_patient d on d.slab_patient_id = a.em_slab_patient_id
+where a.c_order_id = $P{c_order_id}
+and a.docstatus ='CO'
+and m.em_slab_authorization = 'Y']]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="dateorder" class="java.sql.Timestamp"/>
+	<field name="org" class="java.lang.String"/>
+	<field name="product" class="java.lang.String"/>
+	<field name="patient" class="java.lang.String"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="authorizacion" class="java.lang.String"/>
+	<field name="birthdate" class="java.sql.Timestamp"/>
+	<field name="weight" class="java.lang.String"/>
+	<variable name="imagen" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/index.jpeg"]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="700" splitType="Stretch">
+			<textField>
+				<reportElement x="426" y="104" width="74" height="13"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{documentno}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="354" y="104" width="72" height="13"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Documento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="127" width="50" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NOMBRE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="376" y="127" width="50" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FECHA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="141" width="135" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FECHA DE NACIMIENTO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="376" y="141" width="50" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PESO:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="75" y="163" width="425" height="44"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{product}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="75" y="207" width="425" height="11"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[NO ES NECESARIO que acuda en ayunas, salvo que se le indique específicamente lo contrario.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="217" width="425" height="15"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[No se requiere dieta y puede tomar medicación si la tiene prescrita.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="246" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- Marcapasos cardíacos.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="232" width="425" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO PUEDEN RELIZARSE LA EXPLORACIÓN SI USTED TIENE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="258" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- Algunos implantes metálicos o algunos tipos de prótesis.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="270" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- Implantes de oído.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="282" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- Operación previa de aneurisma cerebral.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="294" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- Trozos de metal en el ojo.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="309" width="425" height="24"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PARA QUE SU EXPLORACIÓN SE REALICE CON LAS MAXIMAS GARANTIAS, LE ROGAMOS QUE CONTESTE A LAS SIGUIENTES PREGUNTAS.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="345" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Ha sido intervenido quirúrgicamente alguna vez?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="333" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Le han realizado con anterioridad esta exploración?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="357" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Tiene implantes metálico, cuerpos extraños, marcapasos?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="369" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Audífonos (sonotone), u otros objetos de metal dentro de su cuerpo?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="381" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- (En caso afirmativo indíquenos cualo cuales si los conoce)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="393" width="401" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[___________________________________________________________________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="333" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="333" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="345" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="345" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="357" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="357" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="369" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="369" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="405" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Trabaja o ha trabajdo alguna vez con metales?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="417" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Es posible pueda tener trozos de metal en el ojo?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="429" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Tiene problemas de claustrofobia?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="405" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="405" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="417" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="417" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="429" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="429" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="441" width="361" height="24"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- (En caso afirmativo, deberá acudir 30 minutos antes de la hora de cita e indicarlo al llegar]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="465" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- ¿Padece o ha padecido problemas de alergía?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="99" y="477" width="361" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[- En caso de ser mujer, ¿está embarazada?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="465" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="465" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="477" width="20" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI	]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="477" width="20" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="75" y="500" width="425" height="35"/>
+				<textElement textAlignment="Justified">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{authorizacion}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="75" y="590" width="425" height="38"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Si tiene alguna duda o problema para que le efectuemos la exploración en el día señalado, puede llamarnos al teléfono 2533-461]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="125" y="127" width="251" height="12"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{patient}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="426" y="127" width="74" height="12"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$F{dateorder}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="210" y="141" width="100" height="12"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$F{birthdate}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="426" y="141" width="74" height="12"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{weight}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="354" y="548" width="146" height="20"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[FIRMA___________________________]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

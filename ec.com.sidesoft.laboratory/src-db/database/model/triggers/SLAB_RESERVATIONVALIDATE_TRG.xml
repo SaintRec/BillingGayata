@@ -1,0 +1,201 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_RESERVATIONVALIDATE_TRG">
+    <trigger name="SLAB_RESERVATIONVALIDATE_TRG" table="OBRE_RESERVATION" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+ TYPE RECORD IS REF CURSOR;
+    Cur_Resource RECORD;
+    
+  v_processed  VARCHAR2(32); 
+  v_processing CHARACTER(1);
+  v_ObresourceID VARCHAR2(32); 
+  v_Result NUMBER;  --OBTG:NUMBER--
+  v_StartTimeChar VARCHAR2(20); 
+  v_StartTimeChar2 VARCHAR2(20); 
+  v_EndTimeChar VARCHAR2(20); 
+  v_EndTimeChar2 VARCHAR2(20); 
+  v_Message VARCHAR2(200); 
+  v_DateTimeStamp DATE;
+  v_DateTimeStamp2 VARCHAR2(10);
+  v_EndDateTimeStamp3 VARCHAR2(10);
+  v_ObReservationID VARCHAR2(32); 
+  v_ResourceName VARCHAR2(200); 
+  v_ResultError VARCHAR2(500); 
+  v_Acum  NUMBER;  --OBTG:NUMBER--
+
+  v_ResultAcum NUMBER;  --OBTG:NUMBER--
+
+
+ 
+BEGIN
+    
+  IF AD_isTriggerEnabled()='N' THEN RETURN;
+  END IF; 
+
+  IF (INSERTING OR UPDATING) THEN
+	v_ObresourceID:= :new.obre_resource_id;
+        v_StartTimeChar:= COALESCE(to_char(:new.start_time,'yyyy-MM-dd'),' ');
+        v_StartTimeChar2= COALESCE(to_char(:new.start_time,'dd/MM/yyyy HH24:MI:SS'),' ');
+        v_EndTimeChar:= COALESCE(to_char(:new.end_time,'dd/MM/yyyy HH24:MI:SS'),' ');
+        v_EndTimeChar2:= COALESCE(to_char(:new.end_time,'yyyy-MM-dd'),' ');
+        v_DateTimeStamp:= :new.start_time;
+
+        v_DateTimeStamp2:= to_char(:new.start_time,'HH24') || ':' || 
+        CASE WHEN TO_NUMBER(to_char(:new.start_time,'MI')) =0 THEN '1'--TRIM(TO_CHAR((TO_NUMBER(to_char(new.start_time,'MI')) - 1),'00'))
+			   ELSE TRIM(TO_CHAR((TO_NUMBER(to_char(:new.start_time,'MI')) +1),'00'))  END || ':' ||
+	to_char(:new.start_time,'SS');
+
+        v_EndDateTimeStamp3:=  CASE WHEN TO_NUMBER(to_char(:new.end_time,'MI')) =0 THEN to_char((to_number(( to_char(:new.end_time,'HH24')))-1))  else to_char(:new.end_time,'HH24') end
+        || ':' || CASE WHEN TO_NUMBER(to_char(:new.end_time,'MI')) =0 THEN '59'  
+        ELSE TRIM(TO_CHAR((TO_NUMBER(to_char(:new.end_time,'MI')) -1),'00'))  END || ':' ||
+	to_char(:new.end_time,'SS');
+        v_ObReservationID:= :new.obre_reservation_id;
+        
+		SELECT 
+		COALESCE(( 
+			SELECT COUNT(*) as resp
+			FROM OBRE_RESERVATION  
+			where OBRE_RESOURCE_ID = v_ObresourceID
+			and OBRE_RESERVATION_ID <> v_ObReservationID
+			and ( 
+			(( TO_DATE(to_CHAR(TO_DATE(v_StartTimeChar,'yyyy-MM-dd')),'dd/MM/yyyy')
+			 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+			and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+			and 
+			( v_DateTimeStamp2  between  TO_CHAR(start_time,'HH24:MI:SS') 
+			and TO_CHAR(end_time,'HH24:MI:SS'))) OR
+
+			(( TO_DATE(to_CHAR(TO_DATE(v_EndTimeChar2,'yyyy-MM-dd')),'dd/MM/yyyy')
+			 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+			and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+			and 
+			( v_EndDateTimeStamp3 between TO_CHAR(start_time,'HH24:MI:SS') 
+			and TO_CHAR(end_time,'HH24:MI:SS')))
+			
+			)		
+		),0)
+		INTO v_Result
+		FROM DUAL;
+		
+	SELECT 
+	COALESCE((SELECT NAME FROM OBRE_RESOURCE where OBRE_RESOURCE_ID= v_ObresourceID),'ND')
+	INTO v_ResourceName
+	FROM DUAL;
+
+
+          IF (v_Result>0) THEN
+
+		v_ResultError:='';
+		v_Acum:=1;
+		FOR Cur_Resource in(
+
+		 
+				SELECT to_char(start_time,'dd/MM/yyyy HH24:MI:SS') || ' - ' || 
+				to_char(end_time,'dd/MM/yyyy HH24:MI:SS') as resp
+				FROM OBRE_RESERVATION  
+				where OBRE_RESOURCE_ID = v_ObresourceID
+				and OBRE_RESERVATION_ID <> v_ObReservationID
+				and ((( TO_DATE(to_CHAR(TO_DATE(v_StartTimeChar,'yyyy-MM-dd')),'dd/MM/yyyy')
+				 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+				and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+				and 
+				( v_DateTimeStamp2  between  TO_CHAR(start_time,'HH24:MI:SS') 
+				and TO_CHAR(end_time,'HH24:MI:SS')))
+				or
+
+				(( TO_DATE(to_CHAR(TO_DATE(v_EndTimeChar2,'yyyy-MM-dd')),'dd/MM/yyyy')
+				 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+				and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+				and 
+				( v_EndDateTimeStamp3 between TO_CHAR(start_time,'HH24:MI:SS') 
+				and TO_CHAR(end_time,'HH24:MI:SS')))
+				
+				)
+		)LOOP
+		
+		v_ResultError:= v_ResultError ||  '</br>' || to_char(v_Acum) || '.- ' || Cur_Resource.resp ;
+		v_Acum:=v_Acum+1;
+		END LOOP;
+          		    v_Message:= '@Existe un recurso ' || v_ResourceName ||  ' ocupado, y esta en este horario: @' || v_ResultError;-- v_StartTimeChar2 || ' - ' || v_EndTimeChar;
+			    RAISE_APPLICATION_ERROR(-20000, v_Message) ;
+          END IF;
+
+	  -- Second Validation
+
+	  v_Result:=0;
+
+          SELECT 
+		COALESCE(( 
+			SELECT COUNT(*) as resp
+			FROM OBRE_RESERVATION  
+			where OBRE_RESOURCE_ID = v_ObresourceID
+			and OBRE_RESERVATION_ID <> v_ObReservationID
+			and ( 
+			(( TO_DATE(to_CHAR(TO_DATE(v_StartTimeChar,'yyyy-MM-dd')),'dd/MM/yyyy')
+			 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+			and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+			and 
+			( v_DateTimeStamp2  <  TO_CHAR(start_time,'HH24:MI:SS') 
+			and v_DateTimeStamp2 < TO_CHAR(end_time,'HH24:MI:SS') )) AND
+
+			(( TO_DATE(to_CHAR(TO_DATE(v_EndTimeChar2,'yyyy-MM-dd')),'dd/MM/yyyy')
+			 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+			and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+			and 
+			(  TO_CHAR(end_time,'HH24:MI:SS')  between  v_DateTimeStamp2  
+			and v_EndDateTimeStamp3 )  )
+			
+			)		
+		),0)
+		INTO v_Result
+		FROM DUAL;
+
+		IF (v_Result>0) THEN
+
+		v_ResultError:='';
+		v_Acum:=1;
+		FOR Cur_Resource in(
+
+		 
+				SELECT to_char(start_time,'dd/MM/yyyy HH24:MI:SS') || ' - ' || 
+				to_char(end_time,'dd/MM/yyyy HH24:MI:SS') as resp
+				FROM OBRE_RESERVATION  
+				where OBRE_RESOURCE_ID = v_ObresourceID
+				and OBRE_RESERVATION_ID <> v_ObReservationID
+				and ( 
+				(( TO_DATE(to_CHAR(TO_DATE(v_StartTimeChar,'yyyy-MM-dd')),'dd/MM/yyyy')
+				 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+				and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+				and 
+				( v_DateTimeStamp2  <  TO_CHAR(start_time,'HH24:MI:SS') 
+				and v_DateTimeStamp2 < TO_CHAR(end_time,'HH24:MI:SS') )) AND
+
+				(( TO_DATE(to_CHAR(TO_DATE(v_EndTimeChar2,'yyyy-MM-dd')),'dd/MM/yyyy')
+				 between  TO_DATE(to_char(start_time,'dd/MM/yyyy')) 
+				and TO_DATE(to_char(end_time,'dd/MM/yyyy')))
+				and 
+				(  TO_CHAR(end_time,'HH24:MI:SS')  between  v_DateTimeStamp2  
+				and v_EndDateTimeStamp3 )  )
+				
+				)
+		)LOOP
+		
+		v_ResultError:= v_ResultError ||  '</br>' || to_char(v_Acum) || '.- ' || Cur_Resource.resp ;
+		v_Acum:=v_Acum+1;
+		END LOOP;
+          		    v_Message:= '@Existe un recurso ' || v_ResourceName ||  ' ocupado, y esta en este horario: @' || v_ResultError;-- v_StartTimeChar2 || ' - ' || v_EndTimeChar;
+			    RAISE_APPLICATION_ERROR(-20000, v_Message) ;
+          END IF;
+		
+
+  ELSIF ( DELETING) THEN
+
+    SELECT processed, processing INTO v_processed, v_processing
+    FROM SSWH_RECEIPT
+    WHERE sswh_receipt_id = :old.sswh_receipt_id;    
+
+  END IF;    
+
+  END SLAB_RESERVATIONVALIDATE_TRG
+]]></body>
+    </trigger>
+  </database>

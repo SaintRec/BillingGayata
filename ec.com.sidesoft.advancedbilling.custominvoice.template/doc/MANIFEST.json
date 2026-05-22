@@ -1,0 +1,122 @@
+{
+  "module": "ec.com.sidesoft.advancedbilling.custominvoice.template",
+  "display_name": "Sidesoft unique invoice for advance billing Template",
+  "knowledge_root": "doc_md/ec.com.sidesoft.advancedbilling.custominvoice.template",
+  "entrypoints": [
+    {
+      "id": "chat_guide",
+      "file": "01-user-chat-guide.md",
+      "role": "natural_language_chat",
+      "keywords": [
+        "ventana",
+        "proceso",
+        "boton",
+        "error",
+        "mensaje",
+        "Sidesoft unique invoice for advance billing Template"
+      ]
+    },
+    {
+      "id": "index",
+      "file": "INDEX.md",
+      "role": "master_index",
+      "keywords": [
+        "Sidesoft unique invoice for advance billing Template",
+        "ec.com.sidesoft.advancedbilling.custominvoice.template",
+        "ec.com.sidesoft.advancedbilling.custominvoice.template",
+        "openbravo"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "overview",
+      "file": "00-module-overview.md",
+      "keywords": [
+        "dependencies",
+        "AD_MODULE",
+        "ec.com.sidesoft.advancedbilling.custominvoice.template"
+      ],
+      "example_user_queries": [
+        "¿Qué cambia la plantilla template de facturación única?",
+        "¿Dependencias de advancedbilling.custominvoice.template?"
+      ]
+    },
+    {
+      "id": "data_model",
+      "file": "10-domain-data-model.md",
+      "keywords": [
+        "tables",
+        "ec.com.sidesoft.advancedbilling.custominvoice.template"
+      ],
+      "example_user_queries": [
+        "¿Qué tablas define este módulo?"
+      ]
+    },
+    {
+      "id": "windows_menus",
+      "file": "20-functional-windows-menus.md",
+      "keywords": [
+        "window",
+        "menu",
+        "AD_WINDOW",
+        "ventana",
+        "menú"
+      ],
+      "example_user_queries": [
+        "¿Qué ventanas expone el módulo?"
+      ]
+    },
+    {
+      "id": "processes",
+      "file": "30-functional-processes.md",
+      "keywords": [
+        "process",
+        "botón",
+        "proceso",
+        "reporte",
+        "informe"
+      ],
+      "example_user_queries": [
+        "¿Qué proceso de borrar borradores usa después de la plantilla?"
+      ]
+    },
+    {
+      "id": "java",
+      "file": "40-technical-java-extensions.md",
+      "keywords": [
+        "java",
+        "callout",
+        "process"
+      ],
+      "example_user_queries": [
+        "¿Qué clases Java personalizadas hay?"
+      ]
+    },
+    {
+      "id": "database",
+      "file": "50-technical-db-triggers-functions.md",
+      "keywords": [
+        "trigger",
+        "function",
+        "postgresql"
+      ],
+      "example_user_queries": [
+        "¿Qué triggers define el módulo?"
+      ]
+    },
+    {
+      "id": "frontend",
+      "file": "60-technical-frontend.md",
+      "keywords": [
+        "js",
+        "css",
+        "web"
+      ],
+      "example_user_queries": [
+        "¿Hay recursos web estáticos?"
+      ]
+    }
+  ],
+  "regenerate_command": "python3 generate_module_docs.py ec.com.sidesoft.advancedbilling.custominvoice.template --general (desde la raíz del repo; añadir --with-ai para narrativa IA)"
+}

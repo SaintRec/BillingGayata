@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION SLAB_TOTALORDER">
+    <function name="SLAB_TOTALORDER" type="NULL">
+      <parameter name="pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[TYPE RECORD IS REF CURSOR;
+Cur_Parameter RECORD;  
+  
+v_ResultStr VARCHAR2(2000) := '';
+v_Message VARCHAR2(2000):='';
+
+v_taxbaseamt NUMBER:=0;
+v_taxamt NUMBER:=0;
+v_c_order_id VARCHAR2(60);
+v_ad_user_id VARCHAR2(60);
+v_em_slab_iscopayment VARCHAR2(60); 
+v_em_slab_isagreement VARCHAR2(60); 
+v_processed VARCHAR2(60);
+v_docstatus VARCHAR2(60);
+v_totallines NUMBER:=0;
+v_linenetamt NUMBER:=0;
+v_totalcopayment NUMBER:=0;
+BEGIN
+
+  FOR Cur_Parameter IN (
+    SELECT *
+    FROM ad_ep_instance_para
+    WHERE ad_ep_instance_id = pinstance_id
+  ) LOOP
+    IF (Cur_Parameter.parametername LIKE 'Record_ID') THEN
+	v_c_order_id := Cur_Parameter.p_string;
+    END IF;
+  END LOOP;
+
+	SELECT em_slab_iscopayment, em_slab_isagreement, processed, docstatus, totallines
+	INTO v_em_slab_iscopayment, v_em_slab_isagreement, v_processed, v_docstatus, v_totallines
+	FROM c_order WHERE c_order_id = v_c_order_id;
+	
+	IF(v_docstatus='CO' AND v_em_slab_iscopayment='Y' AND v_em_slab_isagreement='Y') THEN
+ 
+		SELECT sum(linenetamt),sum(em_slab_totalcopayment) INTO v_linenetamt, v_totalcopayment FROM c_orderline WHERE c_order_id = v_c_order_id;
+
+		IF (COALESCE(v_totallines,0) > COALESCE(v_linenetamt,0)-COALESCE(v_totalcopayment,0)) THEN
+        
+            /*alter table c_orderline  disable trigger all;
+            update c_orderline
+                 set priceactual = linenetamt - em_slab_totalcopayment,
+                         linenetamt = linenetamt - em_slab_totalcopayment
+            where c_orderline_id = v_c_order_id
+            AND COALESCE(em_slab_totalcopayment,0) > 0;
+            alter table c_orderline enable trigger all;*/
+            
+            SELECT sum(linenetamt),sum(em_slab_totalcopayment) INTO v_linenetamt, v_totalcopayment FROM c_orderline WHERE c_order_id = v_c_order_id;
+
+		
+			UPDATE c_order set totallines =  coalesce(v_linenetamt,0),
+			       grandtotal= coalesce(v_linenetamt,0)
+			WHERE c_order_id = v_c_order_id;
+		END IF;
+	END IF;
+
+	DBMS_OUTPUT.PUT_LINE('Updating PInstance - Finished ' || v_Message) ;
+	 AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 1, v_Message) ;
+	RETURN;
+    
+EXCEPTION
+WHEN OTHERS THEN
+  DBMS_OUTPUT.PUT_LINE('slab_totalorder exception: '|| v_ResultStr);
+  RAISE;
+END SLAB_TOTALORDER
+]]></body>
+    </function>
+  </database>

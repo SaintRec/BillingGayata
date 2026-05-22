@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_VALIDAFIELDAGREEMENT_TRG">
+    <trigger name="SLAB_VALIDAFIELDAGREEMENT_TRG" table="C_ORDER" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+v_countpartner NUMERIC;
+v_em_slab_orderlines NUMERIC;
+v_numberlines NUMERIC;
+v_DocSubTypeSO VARCHAR(100):=''; --OBTG:VARCHAR2--
+
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF; 
+   END IF;
+
+   IF (TG_OP = 'INSERT' or TG_OP = 'UPDATE') THEN
+
+	select DocSubTypeSO
+	into v_DocSubTypeSO
+	from c_doctype
+	where c_doctype_id = new.c_doctype_id;
+
+   If(new.issotrx = 'Y' and v_DocSubTypeSO <> 'OB')Then
+
+	--Vaalida que el campo paciente sea obligatorio
+	If(new.em_slab_patient_id is null)Then
+			RAISE EXCEPTION '%','El campo Paciente no puede estar vacio'; --OBTG:-20000--
+		End If;
+	--Validacion campos obligatorios
+	If(new.em_slab_isagreement = 'Y' and new.em_slab_agreement_id is null)Then
+
+		If(new.em_slab_agreement_id is null)Then
+			RAISE EXCEPTION '%','El campo Convenios no puede estar vacio'; --OBTG:-20000--
+		End If;	
+	End If;
+
+	--Validacion de tercero que no pertenece al convenio
+	select count(c_bpartner_id)
+	into v_countpartner
+	from slab_agreement
+	where c_bpartner_id = new.c_bpartner_id;
+
+	If(v_countpartner > 0 and new.em_slab_isagreement = 'N')Then
+		RAISE EXCEPTION '%','El tercero pertence a un convenio y no puede generarse el pedido de venta'; --OBTG:-20000--
+	End If;
+
+   End If;
+   
+   END IF;  
+
+   IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF; 
+
+END SLAB_VALIDAFIELDAGREEMENT_TRG
+]]></body>
+    </trigger>
+  </database>

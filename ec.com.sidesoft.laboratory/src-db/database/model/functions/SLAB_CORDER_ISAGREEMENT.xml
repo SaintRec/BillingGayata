@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION SLAB_CORDER_ISAGREEMENT">
+    <function name="SLAB_CORDER_ISAGREEMENT" type="NULL">
+      <parameter name="pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[TYPE RECORD IS REF CURSOR;
+	Cur_Parameter RECORD;  
+	  
+	v_ResultStr VARCHAR2(2000) := '';
+	v_Message VARCHAR2(2000):='';
+	
+	v_c_order_id VARCHAR2(60);
+	v_iscustomer CHAR(1):='';
+	v_issotrx CHAR(1):='';
+	v_isagreement CHAR(1):='';
+
+BEGIN
+
+  FOR Cur_Parameter IN (
+    SELECT *
+    FROM ad_ep_instance_para
+    WHERE ad_ep_instance_id = pinstance_id
+  ) LOOP
+    IF (Cur_Parameter.parametername LIKE 'Record_ID') THEN
+	v_c_order_id := Cur_Parameter.p_string;
+    END IF;
+  END LOOP;
+
+	SELECT co.issotrx, co.EM_Slab_Isagreement, cd.EM_Sswh_Iscustomer
+	INTO v_issotrx, v_isagreement, v_iscustomer
+	FROM c_order co
+	left join c_doctype cd on co.C_DocTypeTarget_ID = cd.c_doctype_id  
+	WHERE c_order_id = v_c_order_id;
+
+	IF(v_issotrx = 'Y' AND v_isagreement = 'Y' AND v_iscustomer = 'N') THEN
+		RAISE_APPLICATION_ERROR(-20000, '@slab_order_isagreement_msg@');
+	END IF;    
+
+	DBMS_OUTPUT.PUT_LINE('Updating PInstance - Finished ' || v_Message) ;
+	 AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 1, v_Message) ;
+	RETURN;
+    
+EXCEPTION
+WHEN OTHERS THEN
+  DBMS_OUTPUT.PUT_LINE('slab_corder_isagreement exception: '|| v_ResultStr);
+  RAISE;
+END SLAB_CORDER_ISAGREEMENT
+]]></body>
+    </function>
+  </database>

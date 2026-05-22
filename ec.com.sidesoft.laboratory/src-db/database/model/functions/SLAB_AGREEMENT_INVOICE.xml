@@ -1,0 +1,255 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION SLAB_AGREEMENT_INVOICE">
+    <function name="SLAB_AGREEMENT_INVOICE" type="NULL">
+      <parameter name="pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[TYPE RECORD IS REF CURSOR;
+Cur_Parameter RECORD;  
+Cur_Order RECORD;
+Cur_Orderline RECORD;
+  
+v_ResultStr VARCHAR2(2000) := '';
+v_n_insertions NUMBER;
+v_n_insertions_lines NUMBER;
+v_Message VARCHAR2(2000):='';
+
+v_processed CHAR(1);--OBTG:VARCHAR2--
+v_c_order_id VARCHAR2(32);
+v_c_orderline_id VARCHAR2(32);
+v_ad_client_id VARCHAR2(32);
+v_ad_org_id VARCHAR2(32);
+v_createdby VARCHAR2(32);
+v_updatedby VARCHAR2(32);
+v_ad_user_id VARCHAR2(32);
+v_status VARCHAR2(60);
+v_c_invoice_id VARCHAR2(32);
+
+BEGIN
+  --  Update AD_PInstance
+  DBMS_OUTPUT.PUT_LINE('Updating PInstance - Processing ' || PInstance_ID) ;
+  v_ResultStr := 'PInstanceNotFound';
+  AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'Y', NULL, NULL) ;
+
+  BEGIN --BODY
+
+	-- Get Parameters
+	v_ResultStr := 'ReadingParameters';
+	v_n_insertions := 0;
+
+	FOR Cur_Parameter IN
+	(SELECT i.Record_ID,
+	i.AD_User_ID, 
+	i.AD_Client_ID,
+	i.AD_Org_ID                    
+	FROM AD_PInstance i      
+	WHERE i.AD_PInstance_ID = PInstance_ID      
+	)
+	LOOP
+		v_c_order_id := Cur_Parameter.Record_ID;
+		v_ad_user_id := Cur_Parameter.AD_User_ID;
+		 
+	END LOOP;
+
+	select em_slab_cpaymntinvoice 
+	into v_processed
+	from c_order
+	where c_order_id = v_c_order_id;
+
+	/*If(v_processed = 'N')Then
+
+		--ELIMINA LINEAS DE LA ENAJENACIÓN
+		delete 
+		from ssam_alienateline
+		where ssam_alienate_id = v_ssam_alienate_id;
+		
+		--ACTUALIZA EL ESTADO DE LA ENAJEACION A DESPROCESADO
+		UPDATE ssam_alienate
+		SET Createline = 'N',
+		    Updated = now(),          
+		    UpdatedBy=TO_CHAR(v_ad_user_id)
+		WHERE ssam_alienate_id = v_ssam_alienate_id;
+
+	Else*/
+	If(v_processed = 'N')Then
+
+		v_c_invoice_id := get_uuid();
+		v_n_insertions := 0;
+
+		For Cur_Order In(
+			select c.ad_client_id, c.ad_org_id, c.createdby, c.updatedby, c.issotrx, d.c_doctypeinvoice_id, s.currentnext as documentnoseq,s.prefix || s.currentnext  as documentno, s.ad_sequence_id,
+				c.c_order_id, c.description, c.isprinted, c.dateordered, c.em_slab_partnercopay_id, bl.c_bpartner_location_id, c.isdiscountprinted,
+				c.c_currency_id, c.paymentrule, c.c_paymentterm_id, c.m_pricelist_id, c.user1_id, c.fin_paymentmethod_id,
+				c.c_costcenter_id, d1.name
+			from c_order c
+			left join c_doctype d on d.c_doctype_id = c.c_doctypetarget_id
+			left join c_doctype d1 on d1.c_doctype_id = d.c_doctypeinvoice_id
+			left join ad_sequence s on s.ad_sequence_id = d1.docnosequence_id
+			left join c_bpartner b on b.c_bpartner_id = c.em_slab_partnercopay_id
+			left join c_bpartner_location bl on bl.c_bpartner_id = c.em_slab_partnercopay_id and bl.isbillto = 'Y' and bl.created = (select max(x.created) 
+																	   from c_bpartner_location x
+																	   where x.c_bpartner_id = c.em_slab_partnercopay_id 
+																	         and x.isbillto = 'Y')
+			--where to_date(to_char(c.created,'dd-mm-yyyy')) = '20-12-2016'
+			where c.c_order_id = v_c_order_id
+		)
+		Loop
+
+		insert into c_invoice(c_invoice_id,ad_client_id,ad_org_id,isactive,created,createdby,updated,updatedby,issotrx,documentno,docstatus,docaction,processing,processed,posted,
+			c_doctype_id,c_doctypetarget_id,em_slab_c_order_id,description,isprinted,dateinvoiced,dateacct,c_bpartner_id,c_bpartner_location_id,isdiscountprinted,dateordered,c_currency_id,
+			paymentrule,c_paymentterm_id,chargeamt,totallines,grandtotal,m_pricelist_id,istaxincluded,isselfservice,user1_id,withholdingamount,taxdate,ispaid,totalpaid,outstandingamt,
+			daystilldue,dueamt,lastcalculatedondate,updatepaymentmonitor,fin_paymentmethod_id,c_costcenter_id,iscashvat,em_ssre_isrefund,
+			em_sswh_totalwithholdingincome,em_sswh_totalwithholdingvat,em_sswh_creditnote,em_sswh_iseinvoice,
+			em_sswh_withholdingmanual,em_sswh_authorizationmanual,em_aprm_addpayment,em_aprm_processinvoice,
+			em_slab_isagreement)
+		values(v_c_invoice_id, --c_invoice_id												
+			Cur_Order.ad_client_id,--ad_client_id
+			Cur_Order.ad_org_id, --ad_org_id
+			'Y', --isactive
+			now(), --created
+			Cur_Order.createdby, --createdby
+			now(), --updated
+			Cur_Order.updatedby, --updatedby
+			Cur_Order.issotrx, --issotrx
+			Cur_Order.documentno, --documentno
+			'DR', --docstatus
+			'CO', --docaction
+			'N', --processing
+			'N', --processed
+			'N', --posted
+			Cur_Order.c_doctypeinvoice_id, --c_doctype_id
+			Cur_Order.c_doctypeinvoice_id, --c_doctypetarget_id
+			Cur_Order.c_order_id, --em_slab_c_order_id
+			Cur_Order.description, --description
+			Cur_Order.isprinted, --isprinted
+			Cur_Order.dateordered, --dateinvoiced
+			Cur_Order.dateordered, --dateacct
+			Cur_Order.em_slab_partnercopay_id, --c_bpartner_id
+			Cur_Order.c_bpartner_location_id, --c_bpartner_location_id
+			Cur_Order.isdiscountprinted, --isdiscountprinted
+			Cur_Order.dateordered, --dateordered
+			Cur_Order.c_currency_id, --c_currency_id
+			Cur_Order.paymentrule, --paymentrule
+			Cur_Order.c_paymentterm_id, --c_paymentterm_id
+			0, --chargeamt
+			0, --totallines total de valor de lineas update al momento de insertar las lineas
+			0, --grandtotal total de valor de lineas update al momento de insertar las lineas
+			Cur_Order.m_pricelist_id, --m_pricelist_id
+			'N', --istaxincluded
+			'N', --isselfservice
+			Cur_Order.user1_id, --user1_id
+			0, --withholdingamount
+			Cur_Order.dateordered, --taxdate
+			'N', --ispaid
+			0, --totalpaid
+			0, --outstandingamt total de valor de lineas update al momento de insertar las lineas
+			0, --daystilldue total de valor de lineas update al momento de insertar las lineas
+			0, --dueamt total de valor de lineas update al momento de insertar las lineas	
+			Cur_Order.dateordered, --lastcalculatedondate
+			'N', --updatepaymentmonitor
+			Cur_Order.fin_paymentmethod_id, --fin_paymentmethod_id
+			Cur_Order.c_costcenter_id, --c_costcenter_id
+			'N', --iscashvat
+			'N', --em_ssre_isrefund
+			0, --em_sswh_totalwithholdingincome
+			0, --em_sswh_totalwithholdingvat
+			'N', --em_sswh_creditnote
+			'N', --em_sswh_iseinvoice
+			'N', --em_sswh_withholdingmanual
+			'N', --em_sswh_authorizationmanual
+			'Y', --em_aprm_addpayment
+			'RE', --em_aprm_processinvoice
+			'Y' -- em_slab_isagreement
+			);
+
+			v_n_insertions := v_n_insertions + 1;
+
+			--Actualiza secuencual de tipo de documento
+			update ad_sequence
+			set currentnext = Cur_Order.documentnoseq + 1
+			where ad_sequence_id = Cur_Order.ad_sequence_id;
+
+			v_n_insertions_lines := 0;
+			--Insert Lineas de la Orden de Compra
+			For Cur_Orderline In(
+
+				select l.ad_client_id, l.ad_org_id, l.createdby, l.updatedby, l.c_orderline_id, l.line, l.description, l.m_product_id, l.qtyordered,
+					l.em_slab_pricecopayment, l.em_slab_totalcopayment, l.c_uom_id, l.c_tax_id,
+					l.priceactual, l.linenetamt, l.em_slab_pricecopayment, l.em_slab_totalcopayment
+				from c_orderline l
+				where l.c_order_id = v_c_order_id-- 'FEBDAC06CC1C48F291AD86802A5E705A' --v_c_order_id--'F1A87CC00A114B5BB7D2E12DDB288B4B' --	
+			)
+			Loop
+
+				--Actualiza el total de las lineas de pedido de venta
+				If(Cur_Orderline.linenetamt < Cur_Orderline.em_slab_totalcopayment)Then
+					RAISE_APPLICATION_ERROR(-20000,'@El valor del campo Im. línea no puede ser menor igual al campo Total copago@');
+
+				Else
+					If(Cur_Orderline.linenetamt >= Cur_Orderline.em_slab_totalcopayment)Then
+				
+						update c_orderline
+						set linenetamt = Cur_Orderline.linenetamt - Cur_Orderline.em_slab_totalcopayment,
+						    priceactual = ((Cur_Orderline.linenetamt - Cur_Orderline.em_slab_totalcopayment)/Cur_Orderline.qtyordered)
+						 Where c_orderline_id = Cur_Orderline.c_orderline_id;
+					End If;
+
+				End If;
+
+				insert into c_invoiceline(c_invoiceline_id, ad_client_id, ad_org_id, isactive, created, createdby, updated, updatedby,
+							  c_invoice_id, em_slab_c_orderline_id, line, description, m_product_id, qtyinvoiced, pricelist,priceactual, 
+							  linenetamt, c_uom_id, c_tax_id, pricestd, taxbaseamt)
+				values(get_uuid(), Cur_Orderline.ad_client_id, Cur_Orderline.ad_org_id,'Y',now(), Cur_Orderline.createdby, now(), Cur_Orderline.updatedby,
+					v_c_invoice_id, Cur_Orderline.c_orderline_id, Cur_Orderline.line,Cur_Orderline.description, Cur_Orderline.m_product_id, Cur_Orderline.qtyordered, Cur_Orderline.em_slab_pricecopayment, Cur_Orderline.em_slab_pricecopayment,
+					Cur_Orderline.em_slab_totalcopayment, Cur_Orderline.c_uom_id, Cur_Orderline.c_tax_id, Cur_Orderline.em_slab_pricecopayment,Cur_Orderline.em_slab_totalcopayment);
+			
+				v_n_insertions_lines := v_n_insertions_lines + 1;
+				
+			End Loop;
+
+			--VALIDA QUE EXISTA LINEAS EN EL PEDIDO DE VENTA
+			If(v_n_insertions_lines <= 0)Then
+				RAISE_APPLICATION_ERROR(-20000,'@OrderWithoutLines@');
+			End If;
+
+			--ACTUALIZA EL ESTADO DE LA FACTURA A PROCESADO
+			v_ResultStr:='UpdatingRecord';
+			--IF (v_n_insertions > 0) THEN
+			  --    UPDATE c_invoice
+			    --  SET processed = 'Y',
+			      -- Updated = TO_DATE(NOW()),
+			       --U-pdatedBy=TO_CHAR(v_ad_user_id)
+				--WHERE c_invoice_id = v_c_invoice_id;
+
+			--Actualiza la orden de pedido con el factura generada
+			update c_order
+			set em_slab_invoicecopay_id = v_c_invoice_id,
+			em_slab_iscopayment = 'Y',
+			em_slab_cpaymntinvoice = 'Y'
+			where c_order_id = v_c_order_id;
+			
+			--Completa factura
+		 C_INVOICE_POST(NULL, v_c_invoice_id);
+
+			v_Message := '@Se creo la factura de copago@: ' || Cur_Order.documentno || '.';
+
+		End Loop;
+	End If;
+ 
+	
+    DBMS_OUTPUT.PUT_LINE('Updating PInstance - Finished ' || v_Message) ;
+    AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 1, v_Message) ;
+    RETURN;
+    
+  END; --BODY
+EXCEPTION
+WHEN OTHERS THEN
+  v_ResultStr:= '@ERROR=' || SQLERRM;
+
+  DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+  AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 0, v_ResultStr) ;
+  RETURN;
+END SLAB_AGREEMENT_INVOICE
+]]></body>
+    </function>
+  </database>

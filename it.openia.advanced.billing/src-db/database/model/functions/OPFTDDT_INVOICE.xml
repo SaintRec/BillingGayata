@@ -1,0 +1,401 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_INVOICE">
+    <function name="OPFTDDT_INVOICE" type="NULL">
+      <parameter name="p_pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+
+  TYPE RECORD IS REF CURSOR;
+
+  v_inv RECORD;
+  v_lines RECORD;
+  v_ErrorLines RECORD;
+  v_ErrorOrders RECORD;
+  
+  v_id VARCHAR2(32);
+  v_user_id VARCHAR2(32);
+  v_ResultStr VARCHAR2(2000) := '';
+  v_docnumber NUMBER ;
+  v_docCount NUMBER ;
+  v_dummydoc_id VARCHAR2(32);
+  v_invoice_id VARCHAR2(32);
+  v_invoiceline_id VARCHAR2(32);
+  v_SqlUpdateLines VARCHAR2(600);
+  --v_ResultStrCount VARCHAR(20000) := ''; --OBTG:VARCHAR2--
+  --v_ResultStrCountDocument VARCHAR(20000) := ''; --OBTG:VARCHAR2--
+
+  
+  v_ResultStrCount TEXT; --OBTG:VARCHAR2--
+  v_ResultStrCountDocument TEXT; --OBTG:VARCHAR2--
+
+  v_lineno NUMBER;
+  v_created NUMBER;
+  v_ResultErr VARCHAR2(2000) := '';
+BEGIN
+
+  AD_UPDATE_PINSTANCE(p_PInstance_ID, NULL, 'Y', NULL, NULL);
+
+  -- GET ACTIVE RECORD ID
+  SELECT i.record_id, CreatedBy INTO v_id, v_user_id
+  FROM ad_pinstance i
+  WHERE i.ad_pinstance_id = p_pinstance_id;
+
+  -- Check for no lines
+  SELECT COUNT(*)
+  INTO v_docnumber
+  FROM opftddt_main_gs
+  WHERE opftddt_main_id = v_id;
+
+  -- Check Before of Insert to InvoiceLine
+
+  select coalesce((
+  SELECT count(*)
+  FROM opftddt_main_gs gs1
+  join opftddt_main_gs_line omgl on omgl.opftddt_main_gs_id = gs1.opftddt_main_gs_id
+  WHERE  omgl.c_orderline_id in (select omgl2.c_orderline_id
+  from opftddt_main_gs gs2
+  join opftddt_main_gs_line omgl2 on omgl2.opftddt_main_gs_id = gs2.opftddt_main_gs_id
+  where gs2.opftddt_main_id = v_id
+  and omgl2.status='N')
+  and gs1.opftddt_main_id <> v_id
+  and omgl.status='N'
+  ),0)
+  into v_docCount
+  from dual;
+
+  
+
+  IF v_docCount>0 THEN
+  
+	v_ResultStrCount:='';
+	v_ResultStrCountDocument:='';
+	
+	FOR   v_ErrorLines IN(
+		SELECT 'Extra Info: ' || extra_info || ' | Pedido: ' AS description, gs1.opftddt_main_id
+		FROM opftddt_main_gs gs1
+		left join c_order co on co.c_order_id = gs1.c_order_id 
+		left join  opftddt_main om on om.opftddt_main_id = gs1.opftddt_main_id
+		WHERE  gs1.c_order_id in (select distinct gs2.c_order_id
+						from opftddt_main_gs gs2
+						left join opftddt_main_gs_line omgl on omgl.opftddt_main_gs_id = gs2.opftddt_main_gs_id
+						where gs2.opftddt_main_id = v_id and status='N')
+		and gs1.opftddt_main_id <> v_id
+		group by 1,2
+		order by 2
+	)LOOP
+	v_ResultStrCountDocument:='';
+
+	FOR v_ErrorOrders IN(
+	
+		SELECT co.documentno AS doc
+		FROM opftddt_main_gs gs1
+		left join c_order co on co.c_order_id = gs1.c_order_id 
+		where  gs1.opftddt_main_id = v_ErrorLines.opftddt_main_id
+		GROUP BY 1
+	
+	)LOOP
+	v_ResultStrCountDocument:= v_ResultStrCountDocument || v_ErrorOrders.doc ||  ':';
+
+	END LOOP;
+
+      IF (length(v_ResultStrCount)<=1000) THEN
+
+	v_ResultStrCount:= v_ResultStrCount || v_ErrorLines.description || v_ResultStrCountDocument || ' , ' ;
+      
+      END IF;
+	
+      END LOOP;
+      
+	  v_ResultErr := '@Opftddt_ValidateInvoice@' || v_ResultStrCount;
+      
+      RAISE_APPLICATION_ERROR(-20000, v_ResultErr);
+      
+  END IF;
+  
+
+  IF v_docnumber <= 0 THEN
+    AD_UPDATE_PINSTANCE( p_PInstance_ID, v_user_id, 'N', 0, '@OPFTDDT_Invoicer_NoLines@' ) ;
+    RETURN;
+  END IF;
+
+  -- Get the dummy document type
+  SELECT conf.c_doctype_id
+  INTO v_dummydoc_id
+  FROM opftddt_main main
+  INNER JOIN opftddt_conf conf ON conf.opftddt_conf_id = main.opftddt_conf_id
+  WHERE main.opftddt_main_id = v_id ;
+
+  -- Create Invoices
+  FOR v_inv IN 
+	(
+/*
+	SELECT gs.ad_client_id, 
+		gs.ad_org_id,
+		-- gs.createdby,
+		-- gs.updatedby,
+		gs.c_bpartner_id,
+		cf.c_doctype_id,
+		cd.docbasetype,
+		cb.fin_paymentmethod_id,
+		cb.m_pricelist_id,
+		gs.c_paymentterm_id,
+		gs.c_currency_id,
+		cb.paymentrule,
+		cf.c_doctype_id as c_doctype_invoice_id,
+		gs.c_bpartner_location_id,
+		gs.issotrx,
+		gs.c_activity_id,
+		m.invoice_date,
+		m.extra_info
+	FROM opftddt_main_gs gs
+	INNER JOIN opftddt_main m ON m.opftddt_main_id = gs.opftddt_main_id
+	INNER JOIN opftddt_conf cf ON m.opftddt_conf_id = cf.opftddt_conf_id
+	INNER JOIN c_doctype cd ON cf.c_doctype_id = cd.c_doctype_id
+	INNER JOIN c_bpartner cb ON gs.c_bpartner_id = cb.c_bpartner_id
+	WHERE m.opftddt_main_id = v_id
+	GROUP BY gs.ad_client_id,
+		gs.ad_org_id,
+		-- gs.createdby,
+		-- gs.updatedby,
+		gs.c_bpartner_id,
+		cf.c_doctype_id,
+		cd.docbasetype,
+		cb.fin_paymentmethod_id,
+		cb.m_pricelist_id,
+		gs.c_paymentterm_id,
+		gs.c_currency_id,
+		cb.paymentrule,
+		cf.c_doctype_id,
+		gs.c_bpartner_location_id,
+		gs.issotrx,
+		gs.c_activity_id,
+		m.invoice_date,
+		m.extra_info
+*/
+
+SELECT m.ad_client_id, 
+		m.ad_org_id,
+		-- gs.createdby,
+		-- gs.updatedby,
+		m.c_bpartner_id,
+		cf.c_doctype_id,
+		cd.docbasetype,
+		cb.fin_paymentmethod_id,
+		cb.m_pricelist_id,
+		cb.c_paymentterm_id,
+		cb.bp_currency_id as c_currency_id,
+		cb.paymentrule,
+		cf.c_doctype_id as c_doctype_invoice_id,
+		cbl.c_bpartner_location_id,
+		gs.issotrx,
+		gs.c_activity_id,
+		m.invoice_date,
+		m.extra_info
+	FROM opftddt_main_gs gs
+	INNER JOIN opftddt_main m ON m.opftddt_main_id = gs.opftddt_main_id
+	INNER JOIN opftddt_conf cf ON m.opftddt_conf_id = cf.opftddt_conf_id
+	INNER JOIN c_doctype cd ON cf.c_doctype_id = cd.c_doctype_id
+	INNER JOIN c_bpartner cb ON m.c_bpartner_id = cb.c_bpartner_id
+	INNER JOIN c_bpartner_location cbl ON cb.c_bpartner_id = cbl.c_bpartner_id
+	WHERE m.opftddt_main_id = v_id
+	GROUP BY m.ad_client_id,
+		m.ad_org_id,
+		-- gs.createdby,
+		-- gs.updatedby,
+		m.c_bpartner_id,
+		cf.c_doctype_id,
+		cd.docbasetype,
+		cb.fin_paymentmethod_id,
+		cb.m_pricelist_id,
+		cb.c_paymentterm_id,
+		cb.bp_currency_id,
+		cb.paymentrule,
+		cf.c_doctype_id,
+		cbl.c_bpartner_location_id,
+		gs.issotrx,
+		gs.c_activity_id,
+		m.invoice_date,
+		m.extra_info
+limit 1
+		 )
+  LOOP
+	-- INVOICE HEADER CREATION
+	v_invoice_id := get_uuid();
+	INSERT INTO c_invoice(
+            c_invoice_id, ad_client_id, ad_org_id, isactive, created, createdby, 
+            updated, updatedby, issotrx,
+            documentno,
+            docstatus, docaction, 
+            processing, processed, posted, c_doctype_id, c_doctypetarget_id, 
+            c_order_id, description, isprinted, salesrep_id, dateinvoiced, 
+            dateprinted, dateacct, c_bpartner_id, c_bpartner_location_id, 
+            poreference, isdiscountprinted, dateordered, c_currency_id, paymentrule, 
+            c_paymentterm_id, c_charge_id, chargeamt, totallines, grandtotal, 
+            m_pricelist_id, istaxincluded, c_campaign_id, c_project_id, c_activity_id, 
+            createfrom, generateto, ad_user_id, copyfrom, isselfservice, 
+            ad_orgtrx_id, user1_id, user2_id, withholdingamount, taxdate, 
+            c_withholding_id, ispaid, totalpaid, outstandingamt, daystilldue, 
+            dueamt, lastcalculatedondate, updatepaymentmonitor, fin_paymentmethod_id, 
+            fin_payment_priority_id, em_opftddt_main_id, em_opftddt_targetdoctype)
+	VALUES (v_invoice_id, v_inv.ad_client_id, v_inv.ad_org_id, 'Y', current_timestamp, v_user_id, 
+            current_timestamp, v_user_id, v_inv.issotrx,
+            ad_sequence_doctype( v_dummydoc_id, null, 'Y' ),
+            'DR', 'CO', -- sistemare il documentno
+            'N', 'N', 'N', v_dummydoc_id, v_dummydoc_id, 
+            null, COALESCE(v_inv.extra_info,''), 'N', null, v_inv.invoice_date, 
+            null, v_inv.invoice_date, v_inv.c_bpartner_id, v_inv.c_bpartner_location_id, 
+            null, 'Y', null, v_inv.c_currency_id, v_inv.paymentrule, 
+            v_inv.c_paymentterm_id, null, null, 0, 0, 
+            v_inv.m_pricelist_id, 'N', null, null, v_inv.c_activity_id, 
+            'N', 'N', null, 'N', 'N', 
+            null, null, null, 0, v_inv.invoice_date,
+            null, 'N', 0, 0, 0, 
+            0, current_timestamp, 'N', v_inv.fin_paymentmethod_id, 
+            null, v_id, v_inv.c_doctype_invoice_id);
+--raise exception '%', v_inv.c_bpartner_id ;
+--raise exception '%', v_id || ' ' || v_inv.ad_client_id || ' ' || v_inv.ad_org_id || ' ' || v_inv.c_bpartner_id || ' ' || v_inv.fin_paymentmethod_id || ' ' || v_inv.m_pricelist_id || ' ' || v_inv.c_paymentterm_id || ' ' || v_inv.c_currency_id || ' ' || coalesce(v_inv.paymentrule, '') || ' ' || v_inv.c_bpartner_location_id || ' ' || v_inv.issotrx;
+	-- INVOICE LINES CREATION
+	v_lineno := 10 ;
+	FOR v_lines IN
+		(SELECT m.ad_client_id, 
+			m.ad_org_id,
+			m.c_bpartner_id ,
+			cf.c_doctype_id ,
+			cd.docbasetype ,
+			cb.fin_paymentmethod_id ,
+			cb.m_pricelist_id ,
+			cb.c_paymentterm_id,
+			cb.bp_currency_id as c_currency_id,
+			cb.paymentrule,
+			cf.c_doctype_id as c_doctype_invoice_id,
+			cbpl.c_bpartner_location_id,
+			gs.issotrx,
+			m.invoice_date,
+			gsl.m_product_id,
+			gsl.seqno,
+			gsl.qty,
+			gsl.priceactual,
+			gsl.linenetamt,
+			gsl.c_uom_id,
+			gsl.c_tax_id,
+			gsl.description,
+			gsl.c_orderline_id,
+			gsl.m_inoutline_id,
+			coalesce(ol.pricelist, coalesce((select pricelist from c_orderline where c_orderline_id=(select c_orderline_id from m_inoutline where m_inoutline_id=gsl.m_inoutline_id)),0)) as pricelist
+			,gsl.opftddt_main_gs_line_id
+		FROM opftddt_main_gs gs
+		INNER JOIN opftddt_main m ON m.opftddt_main_id = gs.opftddt_main_id
+		INNER JOIN opftddt_conf cf ON m.opftddt_conf_id = cf.opftddt_conf_id
+		INNER JOIN c_doctype cd ON cf.c_doctype_id = cd.c_doctype_id
+		INNER JOIN opftddt_main_gs_line gsl ON gsl.opftddt_main_gs_id = gs.opftddt_main_gs_id
+		INNER JOIN c_bpartner cb ON gs.c_bpartner_id = cb.c_bpartner_id
+		LEFT JOIN c_bpartner_location cbpl on cbpl.c_bpartner_id = cb.c_bpartner_id and isbillto='Y'
+		LEFT JOIN c_orderline ol ON ol.c_orderline_id = gsl.c_orderline_id
+		WHERE m.opftddt_main_id = v_id
+		  AND	m.ad_client_id = v_inv.ad_client_id
+		  AND	m.ad_org_id = v_inv.ad_org_id
+		  AND	m.c_bpartner_id = v_inv.c_bpartner_id
+		  --AND	cb.c_paymentterm_id = v_inv.c_paymentterm_id
+		  AND	cb.bp_currency_id = v_inv.c_currency_id
+		  AND	gs.issotrx = v_inv.issotrx
+		  AND gsl.status = 'N'
+		ORDER BY gsl.seqno ASC)
+	LOOP
+		v_invoiceline_id := get_uuid();
+		
+		INSERT INTO c_invoiceline(
+			c_invoiceline_id, ad_client_id, ad_org_id, isactive, created, 
+			createdby, updated, updatedby, c_invoice_id, 
+			line, isdescription, m_product_id, qtyinvoiced, 
+			priceactual, pricelist,
+			linenetamt, c_uom_id, c_tax_id, description,
+			em_opftddt_main_id, c_orderline_id, m_inoutline_id,em_opftddt_main_gs_line_id)
+		VALUES (v_invoiceline_id, v_lines.ad_client_id, v_lines.ad_org_id, 'Y', current_timestamp, 
+			v_user_id, current_timestamp, v_user_id, v_invoice_id,
+			v_lineno, CASE WHEN v_lines.linenetamt is null THEN 'Y' ELSE 'N' END, v_lines.m_product_id, v_lines.qty, 
+			v_lines.priceactual, v_lines.pricelist,
+			COALESCE(v_lines.linenetamt,0), v_lines.c_uom_id, v_lines.c_tax_id, v_lines.description,
+			v_id, v_lines.c_orderline_id, v_lines.m_inoutline_id, v_lines.opftddt_main_gs_line_id);
+			
+		v_lineno := v_lineno + 10;
+
+			 v_SqlUpdateLines:= 'update opftddt_main_gs_line set status=''' || to_char('Y') || ''' where opftddt_main_gs_line_id = ''' || v_lines.opftddt_main_gs_line_id || ''';';
+			 EXECUTE IMMEDIATE v_SqlUpdateLines;
+
+			 v_SqlUpdateLines:= 'update c_orderline set em_opftddt_main_gs_line_id=''' || v_lines.opftddt_main_gs_line_id || ''' where c_orderline_id = ''' ||  v_lines.c_orderline_id || ''';';
+			 EXECUTE IMMEDIATE v_SqlUpdateLines;
+	END LOOP;
+
+	-- DISCOUNT LINES CREATION
+	v_lineno := 10 ;
+	FOR v_lines IN
+		(SELECT gs.ad_client_id, 
+			gs.ad_org_id,
+			gs.createdby,
+			gs.updatedby,
+			id.c_discount_id, 
+			id."cascade"
+		FROM opftddt_main_gs gs
+		INNER JOIN opftddt_main m ON m.opftddt_main_id = gs.opftddt_main_id
+		INNER JOIN c_order_discount id ON id.c_order_id = gs.c_order_id
+		WHERE m.opftddt_main_id = v_id
+		  AND	gs.ad_client_id = v_inv.ad_client_id
+		  AND	gs.ad_org_id = v_inv.ad_org_id
+		  -- AND	gs.createdby = v_inv.createdby
+		  -- AND	gs.updatedby = v_inv.updatedby
+		  AND	gs.c_bpartner_id = v_inv.c_bpartner_id
+		  AND	gs.c_doctype_id = v_inv.c_doctype_id
+		  AND	gs.docbasetype = v_inv.docbasetype
+		  AND	gs.fin_paymentmethod_id = v_inv.fin_paymentmethod_id
+		  AND	gs.m_pricelist_id = v_inv.m_pricelist_id
+		  AND	gs.c_paymentterm_id = v_inv.c_paymentterm_id
+		  AND	gs.c_currency_id = v_inv.c_currency_id
+		  --AND	gs.paymentrule = v_inv.paymentrule
+		  AND	gs.c_doctype_invoice_id = v_inv.c_doctype_invoice_id
+		  AND	gs.c_bpartner_location_id = v_inv.c_bpartner_location_id
+		  AND	gs.issotrx = v_inv.issotrx)
+	LOOP
+		INSERT INTO c_invoice_discount(
+			c_invoice_discount_id, ad_client_id, ad_org_id, isactive, created, 
+			createdby, updated, updatedby, 
+			c_invoice_id, c_discount_id, line, "cascade")
+		VALUES( get_uuid(), v_lines.ad_client_id, v_lines.ad_org_id, 'Y', current_timestamp, 
+			v_user_id, current_timestamp, v_user_id,
+			v_invoice_id, v_lines.c_discount_id, v_lineno, v_lines."cascade");
+			
+		v_lineno := v_lineno + 10;
+	END LOOP;
+  END LOOP;
+
+  -- Count the number of created invoices
+  SELECT COUNT(*)
+  INTO v_created
+  FROM c_invoice
+  WHERE em_opftddt_main_id = v_id ;
+  
+  -- Set the billing status to Preview and Update totals
+  UPDATE opftddt_main
+  SET status = 'P',
+    invcount = v_created
+  WHERE opftddt_main_id = v_id ;
+
+  AD_UPDATE_PINSTANCE( p_PInstance_ID, v_user_id, 'N', 1, TO_CHAR(v_created) || ' @OPFTDDT_Invoice_Succeeded@' );
+
+EXCEPTION
+  WHEN OTHERS THEN
+    v_ResultStr := '@ERROR=' || SQLERRM;
+    DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+    IF(p_PInstance_ID IS NOT NULL) THEN
+      AD_UPDATE_PINSTANCE( p_PInstance_ID, NULL, 'N', 0, v_ResultStr ) ;
+    END IF;
+    RETURN;
+END OPFTDDT_INVOICE
+]]></body>
+    </function>
+  </database>

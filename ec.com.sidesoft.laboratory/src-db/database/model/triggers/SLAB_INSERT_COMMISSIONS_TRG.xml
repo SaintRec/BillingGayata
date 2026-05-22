@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_INSERT_COMMISSIONS_TRG">
+    <trigger name="SLAB_INSERT_COMMISSIONS_TRG" table="C_BPARTNER" fires="after" insert="true" update="false" delete="false" foreach="row">
+      <body><![CDATA[    v_slab_commissions_setup_id VARCHAR(32);
+BEGIN
+    IF AD_isTriggerEnabled()='N' THEN 
+        IF DELETING THEN 
+            RETURN OLD; 
+        ELSE 
+            RETURN NEW; 
+        END IF; 
+    END IF;
+
+    IF INSERTING THEN  
+	
+	IF :NEW.em_slab_istreatingdoctor = 'Y' THEN
+        -- Generar un nuevo ID para slab_commissions_setup
+        v_slab_commissions_setup_id := LEFT(GET_UUID()::text, 32);
+
+        -- Realizar la inserción en slab_commissions_setup
+        INSERT INTO slab_commissions_setup (slab_commissions_setup_id, ad_client_id, ad_org_id, isactive, created, createdby, updated, updatedby, isdoctor, istreatingdoctor, isvisitor, c_bpartner_id, name)
+        VALUES (v_slab_commissions_setup_id, :NEW.ad_client_id, :NEW.ad_org_id, :NEW.isactive, :NEW.created, :NEW.createdby, :NEW.updated, :NEW.updatedby, 'N', 'Y', 'N', :NEW.c_bpartner_id, :NEW.name);
+     END IF;
+	END IF;
+
+    RETURN NEW; 
+END SLAB_INSERT_COMMISSIONS_TRG
+]]></body>
+    </trigger>
+  </database>

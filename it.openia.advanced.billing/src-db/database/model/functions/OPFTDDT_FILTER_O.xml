@@ -1,0 +1,296 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_FILTER_O">
+    <function name="OPFTDDT_FILTER_O" type="CLOB">
+      <parameter name="p_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_from_date" type="TIMESTAMP" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_to_date" type="TIMESTAMP" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_c_bpartner_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_billing_schedules" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_issotrx" type="CHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_doctype" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_em_slab_agreement_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_opftddt_conf_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  TYPE RECORD IS REF CURSOR;
+
+  v_badorders RECORD;
+  v_result text;
+BEGIN
+--raise exception '%', p_id || ' ' || p_from_date || ' ' || p_TO_DATE || ' ' || p_c_bpartner_id || ' ' || p_billing_schedules || ' ' || p_opftddt_conf_id || ' ' || p_issotrx || ' ' || p_doctype || ' ' || p_em_slab_agreement_id;
+  v_result:='';
+  -- Add Orders to billing documents
+  INSERT INTO opftddt_main_gs (
+	opftddt_main_gs_id,
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_id,
+	c_bpartner_id,
+	order_date,
+	c_order_id,
+	total,
+	grandtotal,
+	c_doctype_id,
+	docbasetype,
+	fin_paymentmethod_id,
+	m_pricelist_id,
+	c_paymentterm_id,
+	c_currency_id,
+	paymentrule,
+	c_doctype_invoice_id,
+	c_bpartner_location_id,
+	issotrx,
+	c_activity_id)
+  SELECT get_uuid(),
+	o.ad_client_id,
+	o.ad_org_id,
+	'Y',
+	current_timestamp,
+	o.createdby,
+	current_timestamp,
+	o.updatedby,
+	p_id,
+	o.c_bpartner_id,
+	o.dateordered,
+	o.c_order_id,
+	sum(ol.priceactual*(ol.qtyordered - COALESCE(ol.qtyinvoiced,0))) as total,
+	sum(ol.priceactual*(ol.qtyordered - COALESCE(ol.qtyinvoiced,0))*(1+t.rate/100)) as grandtotal,
+	o.c_doctype_id,
+	(SELECT dt_ic.docbasetype 
+	 FROM c_doctype dt_ic 
+	 WHERE dt_ic.c_doctype_id = dt.c_doctypeinvoice_id ), -- docbasetype of invoice for this order
+	o.fin_paymentmethod_id,
+	o.m_pricelist_id,
+	o.c_paymentterm_id,
+	o.c_currency_id,
+	o.paymentrule,
+	dt.c_doctypeinvoice_id,
+	o.c_bpartner_location_id,
+	o.issotrx,
+	o.c_activity_id
+  FROM c_order o
+  INNER JOIN c_doctype dt ON dt.c_doctype_id = o.c_doctype_id
+  INNER JOIN c_bpartner bp ON bp.c_bpartner_id = o.c_bpartner_id   
+  INNER JOIN c_orderline ol ON ol.c_order_id = o.c_order_id
+  INNER JOIN c_tax t ON t.c_tax_id = ol.c_tax_id
+  left JOIN opftddt_conf_doctype c ON c.c_doctype_id = o.c_doctype_id
+  left join opftddt_conf pc on pc.opftddt_conf_id = c.opftddt_conf_id
+  WHERE o.dateordered BETWEEN p_from_date::DATE AND p_TO_DATE::DATE
+    AND CASE WHEN p_c_bpartner_id is null THEN true ELSE o.c_bpartner_id = p_c_bpartner_id END
+    AND CASE WHEN p_billing_schedules is null THEN true ELSE COALESCE(TO_NUMBER(bp.em_opftddt_billing_schedules),365) <= TO_NUMBER(p_billing_schedules) END
+    AND c.isactive = 'Y'
+    and pc.opftddt_conf_id = p_opftddt_conf_id
+    AND o.docstatus IN ('CO', 'CL')
+    AND o.issotrx = p_issotrx
+    AND o.c_doctypetarget_id = p_doctype
+    AND o.ad_org_id = (SELECT ad_org_id FROM opftddt_main WHERE opftddt_main_id = p_id)
+    AND COALESCE(ol.qtyinvoiced,0) < ol.qtyordered
+   AND o.em_slab_agreement_id = p_em_slab_agreement_id
+   AND ol.c_orderline_id not in (SELECT 
+				c_orderline_id
+			   FROM opftddt_main_gs omg
+			   join opftddt_main_gs_line omgl on omgl.opftddt_main_gs_id = omg.opftddt_main_gs_id
+--			  where status = 'Y'
+)
+  AND ol.em_opftddt_main_gs_line_id is null
+   
+  GROUP BY o.ad_client_id,
+	o.ad_org_id,
+	o.createdby,
+	o.updatedby,
+	o.c_bpartner_id,
+	o.c_order_id,
+	o.dateordered,
+	o.c_doctype_id,
+	dt.docbasetype,
+	o.fin_paymentmethod_id,
+	o.m_pricelist_id,
+	o.c_paymentterm_id,
+	dt.c_doctypeinvoice_id,
+	o.c_currency_id,
+	o.paymentrule,
+	o.c_bpartner_location_id,
+	o.issotrx,
+	o.c_activity_id,
+	o.em_slab_agreement_id;
+
+  -- Check if all selected orders have docbasetype filled
+  FOR v_badorders IN
+    (SELECT dt.name, gs.opftddt_main_gs_id, o.documentno
+     FROM opftddt_main_gs gs
+     INNER JOIN c_doctype dt ON dt.c_doctype_id = gs.c_doctype_id
+     INNER JOIN c_order o ON o.c_order_id=gs.c_order_id
+     WHERE gs.opftddt_main_id = p_id 
+       AND gs.docbasetype IS NULL)
+  LOOP
+    
+    v_result:=v_result || ' ' || v_badorders.name || ' ' || v_badorders.documentno;
+    --raise warning '---->%', v_result;
+    delete from opftddt_main_gs where opftddt_main_gs_id=v_badorders.opftddt_main_gs_id;
+    
+  END LOOP;
+/*
+DQ.INI
+--COMENTA LA CREACION DE UNA LINEA EN BLANCO INDICANDO EL NÚMERO DE LA ORDEN
+  -- Ad header lines to billing lines
+  INSERT INTO opftddt_main_gs_line(
+	opftddt_main_gs_line_id, 
+	ad_client_id, 
+	ad_org_id, 
+	isactive, 
+	created, 
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_gs_id,
+	m_product_id,
+	description,
+	qty,
+	priceactual,
+	c_tax_id,
+	c_uom_id,
+	linenetamt,
+	seqno)
+  SELECT get_uuid(), 
+	gs.ad_client_id,
+	gs.ad_org_id,
+	'Y',
+	current_timestamp,
+	gs.createdby, 
+	current_timestamp,
+	gs.updatedby, 
+	gs.opftddt_main_gs_id,
+	null,
+	dt.printname || ': ' || o.documentno,
+	0, 
+	0, 
+	null, 
+	null,
+	null,
+	to_char(o.dateordered, 'YYMMddHHmm') || lpad(o.documentno, 50, '0') || '0000000000'
+  FROM c_order o
+  INNER JOIN opftddt_main_gs gs ON gs.c_order_id = o.c_order_id
+  INNER JOIN c_doctype_trl dt ON dt.c_doctype_id = o.c_doctype_id
+  INNER JOIN ad_user u on u.ad_user_id = gs.createdby
+  WHERE gs.opftddt_main_id = p_id
+    AND u.default_ad_language = dt.ad_language;
+DQ.END
+*/		    
+
+  -- POPULATE LINES
+  INSERT INTO opftddt_main_gs_line (
+	opftddt_main_gs_line_id, 
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_gs_id,
+	m_product_id,
+	description,
+	qty,
+	priceactual,
+	c_tax_id,
+	c_uom_id,
+	linenetamt,
+	seqno,
+	c_orderline_id)
+  SELECT get_uuid(), 
+	gs.ad_client_id,
+	gs.ad_org_id,
+	'Y',
+	current_timestamp,
+	gs.createdby, 
+	current_timestamp,
+	gs.updatedby, 
+	gs.opftddt_main_gs_id,
+	ol.m_product_id,
+	ol.description,
+	ol.qtyordered - COALESCE(ol.qtyinvoiced,0), 
+	ol.priceactual, 
+	ol.c_tax_id, 
+	ol.c_uom_id,
+	ol.priceactual*(ol.qtyordered - COALESCE(ol.qtyinvoiced,0)),
+	to_char(o.dateordered, 'YYMMddHHmm') || lpad(o.documentno, 50, '0') || lpad(to_char(ol.line), 10, '0'),
+	ol.c_orderline_id
+  FROM c_order o
+  INNER JOIN c_orderline ol ON ol.c_order_id = o.c_order_id
+  INNER JOIN opftddt_main_gs gs ON gs.c_order_id = o.c_order_id
+  WHERE gs.opftddt_main_id = p_id
+    AND o.c_doctype_id = p_doctype
+    AND COALESCE(ol.qtyinvoiced,0) < ol.qtyordered
+    AND ol.c_orderline_id not in (SELECT 
+				c_orderline_id
+			   FROM opftddt_main_gs omg
+			   join opftddt_main_gs_line omgl on omgl.opftddt_main_gs_id = omg.opftddt_main_gs_id
+		--	  where status = 'Y'
+   ) AND ol.em_opftddt_main_gs_line_id is null
+  ORDER BY ol.line;
+
+  -- POPULATE DISCOUNTS
+  INSERT INTO opftddt_main_gs_discount (
+	opftddt_main_gs_discount_id, 
+	ad_client_id,
+	ad_org_id,
+	isactive,
+	created,
+	createdby,
+	updated,
+	updatedby,
+	opftddt_main_gs_id,
+	c_discount_id,
+	line,
+	"cascade")
+  SELECT get_uuid(), 
+	gs.ad_client_id,
+	gs.ad_org_id,
+	'Y',
+	current_timestamp,
+	gs.createdby, 
+	current_timestamp,
+	gs.updatedby, 
+	gs.opftddt_main_gs_id,
+	d.c_discount_id,
+	d.line,
+	d.cascade
+  FROM c_order o
+  INNER JOIN c_order_discount d ON d.c_order_id = o.c_order_id
+  INNER JOIN opftddt_main_gs gs ON gs.c_order_id = o.c_order_id
+  WHERE gs.opftddt_main_id = p_id
+    AND d.isactive = 'Y'
+  ORDER BY d.line;
+
+  return v_result;
+END OPFTDDT_FILTER_O
+]]></body>
+    </function>
+  </database>

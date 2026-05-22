@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+  <vector>
+    <versionInfo version="3.0.27112"/>
+    <columnDataChange tablename="AD_COLUMN" columnname="AD_PROCESS_ID" pkRow="127C93CA0DCE4F2680EBCBD025AC6FD1">
+      <oldValue><![CDATA[4BE3A35D0F6D49DAAE920ABB1F4A4E9B]]></oldValue>
+      <newValue><![CDATA[0B2D87C4636C44AFA340E0E9DEA33C4A]]></newValue>
+    </columnDataChange>
+    <columnDataChange tablename="AD_FIELD" columnname="DISPLAYLOGIC" pkRow="414B40A494C8473098F45F5EEFF1FB38">
+      <oldValue><![CDATA[@Status@='D' & @doccount@>0]]></oldValue>
+      <newValue><![CDATA[@Status@='D' & @doccount@>0 &(@EM_Sabci_Relate_Invoice@='N' | @EM_Sabci_Relate_Invoice@=null | @EM_Sabci_Relate_Invoice@='')]]></newValue>
+    </columnDataChange>
+  </vector>

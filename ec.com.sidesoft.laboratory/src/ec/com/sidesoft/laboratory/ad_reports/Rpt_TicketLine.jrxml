@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_TicketLine" printOrder="Horizontal" pageWidth="751" pageHeight="572" orientation="Landscape" columnWidth="731" leftMargin="10" rightMargin="10" topMargin="10" bottomMargin="10" uuid="7a3e47bf-cc0d-49b0-87ff-7f6d4ecb5ba9">
+	<property name="ireport.zoom" value="1.945306845075004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select c.ad_org_id as organizationid,(select name from ad_org where ad_orgtype_id ='1') as nameorg,(select ad_org_id from ad_org where ad_orgtype_id ='1') as orgid, c.documentno, substr(upper(pt.name_lastname),0,50) as patient,
+to_char(c.created,'dd/MM/yyyy hh:mi AM') as fecha, prod.producto as product, upper(sa.name) as agreement
+,pt.identification,to_char(pt.birthdate,'dd/mm/yyyy')as birthdate ,prod.line,bp.em_eei_email
+from c_order c
+left join (
+
+select substr(upper(p.name),0,200) as producto,co.c_order_id,l.line
+from c_orderline l
+left join m_product p on p.m_product_id = l.m_product_id
+left join c_order co on co.c_order_id = l.c_order_id
+left join c_doctype cd on cd.c_doctype_id = co.c_doctype_id
+where cd.em_slab_islaboratory = 'N'
+union all
+select distinct coalesce(upper(cd.em_slab_product),' ') as producto,co.c_order_id,10 as line
+from c_orderline l
+left join m_product p on p.m_product_id = l.m_product_id
+left join c_order co on co.c_order_id = l.c_order_id
+left join c_doctype cd on cd.c_doctype_id = co.c_doctype_id
+where cd.em_slab_islaboratory = 'Y'
+) prod on prod.c_order_id = c.c_order_id
+left join slab_agreement sa on sa.slab_agreement_id = c.em_slab_agreement_id
+left join slab_patient  pt on pt.slab_patient_id = c.em_slab_patient_id
+left join c_bpartner bp on bp.c_bpartner_id = pt.c_bpartner_id
+where c.c_order_id = $P{c_order_id}
+and docstatus='CO'
+order by prod.line asc]]>
+	</queryString>
+	<field name="organizationid" class="java.lang.String"/>
+	<field name="nameorg" class="java.lang.String"/>
+	<field name="orgid" class="java.lang.String"/>
+	<field name="documentno" class="java.lang.String">
+		<fieldDescription><![CDATA[--OBTG:NVARCHAR--]]></fieldDescription>
+	</field>
+	<field name="patient" class="java.lang.String"/>
+	<field name="fecha" class="java.lang.String"/>
+	<field name="product" class="java.lang.String"/>
+	<field name="agreement" class="java.lang.String"/>
+	<field name="identification" class="java.lang.String"/>
+	<field name="birthdate" class="java.lang.String"/>
+	<field name="line" class="java.math.BigDecimal"/>
+	<field name="em_eei_email" class="java.lang.String">
+		<fieldDescription><![CDATA[--OBTG:NVARCHAR--]]></fieldDescription>
+	</field>
+	<group name="Productgroup">
+		<groupExpression><![CDATA[$F{product}]]></groupExpression>
+		<groupHeader>
+			<band height="303">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="0" y="170" width="731" height="54" uuid="1ee8ce72-a39c-4140-a346-7565021248a7"/>
+					<textElement>
+						<font size="40" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{patient}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" x="0" y="265" width="731" height="35" uuid="dbf60815-5a11-466c-ba50-70589cb1aa62"/>
+					<textElement textAlignment="Center">
+						<font size="26"/>
+					</textElement>
+					<text><![CDATA[ESTUDIO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="135" width="731" height="35" uuid="0b665925-2b7c-4ff5-9967-929c122dbf6b"/>
+					<textElement textAlignment="Center">
+						<font size="26"/>
+					</textElement>
+					<text><![CDATA[PACIENTE]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="341" y="32" width="390" height="64" uuid="8ab6f284-3240-4111-b1fb-b18e497ff90e"/>
+					<textElement textAlignment="Center">
+						<font size="26"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{agreement}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="341" y="0" width="390" height="32" uuid="e2375d0b-f537-4a08-88e4-0e1736dcafdc"/>
+					<textElement textAlignment="Center">
+						<font size="26"/>
+					</textElement>
+					<text><![CDATA[REMITE / ASEGURADORA]]></text>
+				</staticText>
+				<line>
+					<reportElement x="0" y="134" width="731" height="1" uuid="05de21cf-0015-4a2e-b166-7774fd0fed9b"/>
+				</line>
+				<line>
+					<reportElement positionType="Float" x="0" y="262" width="731" height="1" uuid="908c9643-349d-4c10-b827-18db7a5774fe"/>
+				</line>
+				<staticText>
+					<reportElement x="-3" y="72" width="344" height="21" uuid="9c9690c5-0fdf-4977-940b-c7fb00341c78">
+						<printWhenExpression><![CDATA[$F{nameorg}.toUpperCase().contains("MEDINUCLEAR")]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Center">
+						<font fontName="SansSerif" size="12" isBold="true" isItalic="false"/>
+					</textElement>
+					<text><![CDATA[CENTRO DE DIAGNOSTICO MEDICO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="22" width="341" height="80" uuid="67313c7a-0110-4009-83ce-6c0cdd97c1dd">
+						<printWhenExpression><![CDATA[$F{nameorg}.toUpperCase().contains("MEDINUCLEAR")]]></printWhenExpression>
+					</reportElement>
+					<textElement textAlignment="Center">
+						<font fontName="SansSerif" size="48" isBold="false" isItalic="true"/>
+					</textElement>
+					<text><![CDATA[medinuclear]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy h:mm a" isBlankWhenNull="true">
+					<reportElement x="341" y="96" width="390" height="38" uuid="b9003e3f-2c45-41c3-9700-ba52b527a412"/>
+					<textElement textAlignment="Center">
+						<font size="26"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" x="0" y="225" width="54" height="35" uuid="a1e96d24-2f4a-45a0-9ebd-b0f4c978e28d"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="22"/>
+					</textElement>
+					<text><![CDATA[ID:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement positionType="Float" x="54" y="225" width="258" height="35" uuid="3e787348-2c13-4481-bc7b-ac52f9ba0694"/>
+					<textElement verticalAlignment="Middle">
+						<font size="22"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{identification}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" x="312" y="225" width="243" height="35" uuid="9caad523-75a0-4551-9704-e2674af36c44"/>
+					<box rightPadding="2"/>
+					<textElement verticalAlignment="Middle">
+						<font size="22"/>
+					</textElement>
+					<text><![CDATA[FECHA NACIMIENTO:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement positionType="Float" x="555" y="225" width="176" height="35" uuid="d69331a9-035f-4de8-acc0-198683898250"/>
+					<textElement verticalAlignment="Middle">
+						<font size="22"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{birthdate}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement positionType="Float" x="0" y="224" width="731" height="1" forecolor="#FFFFFF" uuid="849df84b-91da-4eb6-88da-892c9f6a6b0d"/>
+				</line>
+				<image scaleImage="RetainShape" hAlign="Left" vAlign="Top" isUsingCache="true">
+					<reportElement key="image-1" x="0" y="0" width="341" height="134" uuid="994f9191-d83a-4ca5-a421-25546ac60c2b">
+						<printWhenExpression><![CDATA[!($F{nameorg}.toUpperCase()).contains("MEDINUCLEAR")]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[org.openbravo.erpCommon.utility.Utility.showImageLogo("yourcompanylegal", $F{orgid})]]></imageExpression>
+				</image>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="115">
+				<textField pattern="">
+					<reportElement x="462" y="52" width="269" height="63" uuid="ae547d5b-cd9b-4824-8c70-097fbbda72b4"/>
+					<textElement verticalAlignment="Middle">
+						<font size="26" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{documentno}+"-"+$F{line}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="0" y="4" width="731" height="1" uuid="91f3690a-6b8a-46b0-be8d-460cd1eef12e"/>
+				</line>
+				<staticText>
+					<reportElement x="0" y="4" width="105" height="48" uuid="d238e1b8-d5ea-4218-bb5d-077475fc05cb"/>
+					<box rightPadding="4"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="26"/>
+					</textElement>
+					<text><![CDATA[E-MAIL:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement x="105" y="4" width="626" height="48" uuid="b2ed3de9-c118-48e8-9e66-b65969824bc3"/>
+					<textElement verticalAlignment="Middle">
+						<font size="35"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{em_eei_email}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="72" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="731" height="72" uuid="b4b52a0e-3657-403a-b222-19460c404083"/>
+				<textElement>
+					<font size="26" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{product}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

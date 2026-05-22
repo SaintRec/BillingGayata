@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER OPFTDDT_MAIN_GS_LINETOT_TRG">
+    <trigger name="OPFTDDT_MAIN_GS_LINETOT_TRG" table="OPFTDDT_MAIN_GS_LINE" fires="after" insert="true" update="true" delete="true" foreach="row">
+      <body><![CDATA[
+	v_status VARCHAR2(60);
+	v_qry VARCHAR2(600);
+	v_Total NUMERIC=0;  --OBTG:NUMBER--
+	v_GrandTotal NUMERIC=0;  --OBTG:NUMBER--
+
+	v_opftddt_main_gs_ID   VARCHAR2(32);
+	v_QryTotal  VARCHAR2(600);
+  
+BEGIN
+ 
+  IF AD_isTriggerEnabled()='N' THEN RETURN;
+  END IF;
+
+  IF (UPDATING OR INSERTING) THEN
+
+
+  SELECT sum(linenetamt) as total,sum(linenetamt) as gtotal 
+  into v_Total,v_GrandTotal
+  from opftddt_main_gs_line  where opftddt_main_gs_id = :new.opftddt_main_gs_id;
+  
+  if coalesce(v_Total,0)>0 then
+
+  v_qry:= 'update opftddt_main_gs set total = ' || to_char(v_Total) || ', grandtotal = ' || to_char(v_GrandTotal) || ' where opftddt_main_gs_id = ''' || :new.opftddt_main_gs_id || ''';';
+
+  EXECUTE IMMEDIATE v_qry;
+  end if;
+  END IF;
+
+  IF DELETING THEN
+
+   v_QryTotal := 'SELECT sum(linenetamt) as total,sum(linenetamt) as gtotal,opftddt_main_gs_id ' ||
+			' from opftddt_main_gs_line  where opftddt_main_gs_id = ''' || :old.opftddt_main_gs_id || ''''
+			|| 'and opftddt_main_gs_line_id not in (''' || :old.opftddt_main_gs_line_id || ''') group by opftddt_main_gs_id;';
+
+   EXECUTE IMMEDIATE v_QryTotal into v_Total,v_GrandTotal, v_opftddt_main_gs_ID;
+
+  if coalesce(v_Total,0)>0 then
+  v_qry:= 'update opftddt_main_gs set total = ' || to_char(v_Total) || ', grandtotal = ' || to_char(v_GrandTotal) || ' where opftddt_main_gs_id = ''' || :old.opftddt_main_gs_id || ''';';
+
+  EXECUTE IMMEDIATE v_qry;
+  end if;
+  END IF;
+ 
+  END OPFTDDT_MAIN_GS_LINETOT_TRG
+]]></body>
+    </trigger>
+  </database>

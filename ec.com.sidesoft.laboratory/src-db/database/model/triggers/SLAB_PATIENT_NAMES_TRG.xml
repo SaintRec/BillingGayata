@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_PATIENT_NAMES_TRG">
+    <trigger name="SLAB_PATIENT_NAMES_TRG" table="SLAB_PATIENT" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+v_countpartner NUMBER;
+
+
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN RETURN;
+   END IF;
+
+   IF (INSERTING or UPDATING) THEN
+
+	:new.name_lastname := :new.name || ' ' || :new.lastname;
+  
+   END IF;  
+
+   END SLAB_PATIENT_NAMES_TRG
+]]></body>
+    </trigger>
+  </database>

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE C_INVOICE">
+    <table name="C_INVOICE" primaryKey="C_INVOICE_KEY">
+      <column name="EM_SLAB_C_ORDER_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_ISAGREEMENT" primaryKey="false" required="false" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <foreign-key foreignTable="C_ORDER" name="EM_SLAB_AGREM_ORDER">
+        <reference local="EM_SLAB_C_ORDER_ID" foreign="C_ORDER_ID"/>
+      </foreign-key>
+      <check name="EM_SLAB_ISAGREM_CHECK"><![CDATA[EM_SLAB_ISAGREEMENT IN ('Y', 'N')]]></check>
+    </table>
+  </database>

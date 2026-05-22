@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RptC_SubReportFormPayment" pageWidth="595" pageHeight="303" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="4.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="INVOICE_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select
+description as description,
+case when coalesce(sum(paidamt),0) <> 0 then em_sswh_codeats else '' end as em_sswh_codeats,
+coalesce(sum(paidamt),0) as paidamt
+from
+(select
+description
+,pm2.name,
+em_sswh_codeats
+,(case when pm2.name=metodo_pago then paidamt else 0 end) as  paidamt
+from fin_paymentmethod pm2
+,
+(
+SELECT
+sia.c_invoice_id
+,pm.name as metodo_pago
+,coalesce(pdv.paidamt,ps.amount) as paidamt
+,FP.AMOUNT
+from sswh_salesinvoice_nats sia
+        JOIN c_period p ON sia.dateacct BETWEEN p.startdate AND p.enddate
+        JOIN fin_payment_schedule ps ON ps.c_invoice_id = sia.c_invoice_id
+        LEFT JOIN ssfi_fin_payment_detail_v pdv ON ps.fin_payment_schedule_id = pdv.fin_payment_sched_inv_id
+        LEFT JOIN FIN_PAYMENT FP ON FP.FIN_PAYMENT_ID = pdv.FIN_PAYMENT_ID
+        JOIN fin_paymentmethod pm ON pm.fin_paymentmethod_id = COALESCE(pdv.fin_paymentmethod_id, ps.fin_paymentmethod_id)
+WHERE sia.c_invoice_id =  $P{INVOICE_ID}
+order by 1,2
+) formapago
+order by 1) formapago_v
+where description is not null
+group by description, em_sswh_codeats
+order by description]]>
+	</queryString>
+	<field name="description" class="java.lang.String"/>
+	<field name="em_sswh_codeats" class="java.lang.String"/>
+	<field name="paidamt" class="java.math.BigDecimal"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="14" splitType="Stretch">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="31" y="0" width="98" height="14"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{paidamt}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="31" height="14"/>
+				<textElement/>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{em_sswh_codeats}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

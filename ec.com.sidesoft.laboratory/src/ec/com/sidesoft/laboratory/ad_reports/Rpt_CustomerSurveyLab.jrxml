@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_CustomerSurveyLab" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8efbbe6a-2b55-40cd-934d-deb009b91528">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno, b.name_lastname, b.phone,
+'ENCUESTA DE SATISFACCIÓN EN LA ATENCIÓN AL PACIENTE DEL CENTRO DE DIAGNÓSTICO '||(select UPPER(name) from ad_org where ad_orgtype_id ='1') as orgname
+from c_order a
+left join slab_patient b on b.slab_patient_id = a.em_slab_patient_id
+where a.c_order_id = $P{c_order_id}
+and a.docstatus='CO']]>
+	</queryString>
+	<field name="documentno" class="java.lang.String">
+		<fieldDescription><![CDATA[--OBTG:NVARCHAR--]]></fieldDescription>
+	</field>
+	<field name="name_lastname" class="java.lang.String"/>
+	<field name="phone" class="java.lang.String">
+		<fieldDescription><![CDATA[--OBTG:NVARCHAR--]]></fieldDescription>
+	</field>
+	<field name="orgname" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="700" splitType="Stretch">
+			<textField>
+				<reportElement x="414" y="66" width="86" height="20" uuid="a12f9396-9fca-4717-9dfa-eeeb1e6c0f78"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{documentno}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="344" y="66" width="70" height="20" uuid="6f24298a-8247-4126-8bc7-6d66bb145bff"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Documento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="73" y="131" width="427" height="23" uuid="8fef3d53-5b7c-45c8-aa8b-b5b93a8b3bf8"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[- CALIFIQUE NUESTRO SERVICIO(MUY BUENO, BUENO, REGULAR, O MALO) EN LAS SIGUIENTES ÁREAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="73" y="617" width="136" height="11" uuid="efcd5cbb-fcae-41bb-9af8-62d01c5fdb58"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[CORREO ELECTRÓNICO:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="94" y="154" width="376" height="14" uuid="7bfbaa7c-4bdb-42fb-b5dc-299bc39118c7"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[1. ATENCIÓN EN CAJA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="97" y="283" width="376" height="14" uuid="24bdb3fc-ca88-43e2-ba82-b651fd3843ba"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[3. ATENCIÓN DEL PROFESIONAL QUE LE REALIZÓ SU EXAMEN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="297" width="94" height="12" uuid="6dee8e49-369a-4635-b9a2-267618773317"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="204" width="94" height="12" uuid="aa3445d7-0840-4868-8d5e-53f665b7552e"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="233" width="94" height="12" uuid="d5e49081-b8cc-4c5d-b55a-1fc5a6bda01f"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="73" y="604" width="136" height="11" uuid="b536b6c2-dac7-4afb-bad2-1812eb060bee"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NOMBRES COMPLETOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="94" y="348" width="376" height="14" uuid="22b9b2e7-0649-4e21-babd-706edc054081"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[4. TIEMPO DE ENTREGA DE LOS RESULTADOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="386" width="94" height="12" uuid="273d309a-34b5-436d-ac52-0162f9aaa0aa"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="461" width="94" height="12" uuid="48a99c48-1812-4a77-b141-258f18da18cb"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="321" width="94" height="12" uuid="75f94776-646e-436d-aacd-36660606939a"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="73" y="106" width="427" height="22" uuid="3d465be3-8541-4e16-85a3-967bf266de84"/>
+				<textElement textAlignment="Justified">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[Estimado paciente: Las siguientes preguntas nos permitirán valorar su nivel de satisfacción ya que es nuestro afán servirle de la mejor manera posible.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="180" width="94" height="12" uuid="5958cbf1-09cb-430b-ac81-eeba424c1f96"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="425" width="94" height="12" uuid="ecfd4e60-137a-4485-aa50-9e0bcbd690b4"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="94" y="412" width="376" height="14" uuid="0f0dc214-16f3-4455-a9ce-d1877ec690a6"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[5. LIMPIEZA Y COMODIDAD DE LAS INSTALACIONES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="257" width="94" height="12" uuid="84f16c70-2420-4de1-808c-ea733d6cf96a"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="362" width="94" height="12" uuid="55bbca55-6a25-4b15-acb2-aa2e6840045f"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="396" y="617" width="33" height="11" uuid="a07e94a2-351a-4408-bb8f-37372e20d123"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[TELF:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="309" width="94" height="12" uuid="dee93b91-ed36-4726-a3a7-31f756023f4e"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="333" width="94" height="12" uuid="e0d1107c-7554-4b55-a2a8-72e93192291e"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="168" width="94" height="12" uuid="72a04b11-5e9d-46ec-b28b-6b1375025f88"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="219" y="636" width="132" height="11" uuid="e1bac463-83e4-4989-9bb0-63be30cc1cea"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[GRACIAS POR SU TIEMPO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="269" width="94" height="12" uuid="46309e64-a65c-462e-985f-c1136b7824b7"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="94" y="219" width="376" height="14" uuid="853d7f1f-094f-49f6-8e3a-e6728e2a94e5"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[2. TIEMPO DE ESPERA PARA LA REALIZACIÓN DE SU EXAMEN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="245" width="94" height="12" uuid="5f633a37-4eb8-4d2a-a9fa-ec65da01299e"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="192" width="94" height="12" uuid="4187bfc5-3078-4535-852d-de6707b049ed"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="374" width="94" height="12" uuid="d043da05-1e83-4181-9950-7e1ac8c10f38"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="449" width="94" height="12" uuid="288b3d8c-6058-4a20-8623-77e5cd6507e4"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="398" width="94" height="12" uuid="83759e0a-75f9-4d03-95d0-9448c767f78c"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="437" width="94" height="12" uuid="29b28946-699a-4b82-abb2-3a22d055c237"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="73" y="525" width="427" height="23" uuid="25a1fdf0-e800-4e14-9bef-2f2393bf11f9"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[- INDIQUENOS POR FAVOR ALGUNA SUGERENCIA O RECLAMO CON RESPECTO A NUESTRA ATENCIÓN EN GENERAL]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="209" y="604" width="291" height="12" uuid="5f0a63dc-31e4-4dcc-a1b3-c26ab3374a33"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{name_lastname}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="429" y="617" width="71" height="12" uuid="38aa135c-7607-42a8-bc48-6db570d3942b"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{phone}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="73" y="548" width="427" height="49" uuid="94a58a9a-f4fd-46a4-b0a3-43b6d51efd7b"/>
+				<text><![CDATA[________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="512" width="158" height="12" uuid="24d26a85-6365-48a0-916d-6a6d093d2921"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   REDES SOCIALES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="94" y="475" width="376" height="14" uuid="3b6d20b5-f931-4e60-8a8c-c0756e75d4bc"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[6. ¿CÓMO TE ENTERASTE DE NOSOTROS?]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="500" width="158" height="12" uuid="a41636ad-4d2b-4d2e-97b1-20be8c419a48"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   VÍ SU LETRERO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="144" y="488" width="158" height="12" uuid="475bf992-8d91-4937-88fd-127ac75c38b8"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[O   ME LO RECOMENDARON]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="73" y="86" width="427" height="20" uuid="9b03b7dc-e362-4b0b-a510-ffd4c7cd832a"/>
+				<textElement>
+					<font isBold="true" isUnderline="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{orgname}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

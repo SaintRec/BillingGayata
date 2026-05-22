@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_SalesOrderLaboratory" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8c967f15-2803-491f-876b-1785a12cd1e8">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["/opt/OpenbravoERP-3.0/Openbravo-3.0PR14Q3.7/modules/ec.com.sidesoft.laboratory/src/ec/com/sidesoft/laboratory/ad_reports/"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_DESIGN" class="java.lang.String">
+		<defaultValueExpression><![CDATA["src"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_WEB" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select documentno, c_order_id
+from c_order
+where c_order_id = $P{c_order_id}
+and docstatus='CO']]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="c_order_id" class="java.lang.String"/>
+	<variable name="ticket" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_Ticketlab.jasper"]]></variableExpression>
+	</variable>
+	<variable name="survey" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_CustomerSurveyLab.jasper"]]></variableExpression>
+	</variable>
+	<variable name="Consent" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_ConsentLab.jasper"]]></variableExpression>
+	</variable>
+	<variable name="Certificate" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_Certificate.jasper"]]></variableExpression>
+	</variable>
+	<variable name="SurveyMSP" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_SurveyMSP.jasper"]]></variableExpression>
+	</variable>
+	<variable name="ConsentExamn" class="java.lang.String">
+		<variableExpression><![CDATA[$P{BASE_DESIGN} +  "/ec/com/sidesoft/laboratory/ad_reports/Rpt_ConsentExam.jasper"]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="49">
+			<subreport>
+				<reportElement x="0" y="0" width="572" height="49" uuid="b235e031-27c5-4afa-a59f-afdf7d008885"/>
+				<subreportParameter name="c_order_id">
+					<subreportParameterExpression><![CDATA[$F{c_order_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$V{survey}]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement x="0" y="0" width="572" height="50" uuid="c203247b-2f86-4d8f-b9ca-2abb2eaeec86"/>
+				<subreportParameter name="c_order_id">
+					<subreportParameterExpression><![CDATA[$F{c_order_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$V{Consent}]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="48">
+			<subreport>
+				<reportElement x="0" y="0" width="572" height="48" uuid="99a5940e-e59e-464f-8734-7494c75003fc"/>
+				<subreportParameter name="c_order_id">
+					<subreportParameterExpression><![CDATA[$F{c_order_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$V{Certificate}]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="51">
+			<subreport>
+				<reportElement x="0" y="0" width="572" height="51" uuid="4fb45e18-37cc-4f38-b66d-2b3b925c8755"/>
+				<subreportParameter name="BASE_WEB">
+					<subreportParameterExpression><![CDATA[$P{BASE_WEB}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="BASE_DESIGN">
+					<subreportParameterExpression><![CDATA[$P{BASE_DESIGN}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="c_order_id">
+					<subreportParameterExpression><![CDATA[$F{c_order_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$V{SurveyMSP}]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement x="0" y="0" width="572" height="50" uuid="834a7d86-d72f-47df-b033-431753e1f066"/>
+				<subreportParameter name="c_order_id">
+					<subreportParameterExpression><![CDATA[$F{c_order_id}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$V{ConsentExamn}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

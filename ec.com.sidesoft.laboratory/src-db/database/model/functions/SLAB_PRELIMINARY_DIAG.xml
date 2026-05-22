@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION SLAB_PRELIMINARY_DIAG">
+    <function name="SLAB_PRELIMINARY_DIAG" type="NULL">
+      <parameter name="pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[TYPE RECORD IS REF CURSOR;
+Cur_Parameter RECORD;  
+Cur_Order RECORD;
+Cur_Orderline RECORD;
+  
+v_ResultStr VARCHAR2(2000) := '';
+v_n_insertions NUMBER;
+v_n_insertions_lines NUMBER;
+v_Message VARCHAR2(2000):='';
+
+v_processed CHAR(1);--OBTG:VARCHAR2--
+v_c_order_id VARCHAR2(32);
+v_c_orderline_id VARCHAR2(32);
+v_ad_client_id VARCHAR2(32);
+v_ad_org_id VARCHAR2(32);
+v_createdby VARCHAR2(32);
+v_updatedby VARCHAR2(32);
+v_ad_user_id VARCHAR2(32);
+v_status VARCHAR2(60);
+v_c_invoice_id VARCHAR2(32);
+v_em_slab_diagnostictext VARCHAR2(1000);
+v_em_slab_diagnosticdate DATE;
+v_em_slab_partnerdoctor_id VARCHAR2(32);
+v_em_slab_cie_id VARCHAR2(32); 
+
+BEGIN
+  --  Update AD_PInstance
+  DBMS_OUTPUT.PUT_LINE('Updating PInstance - Processing ' || PInstance_ID) ;
+  v_ResultStr := 'PInstanceNotFound';
+  AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'Y', NULL, NULL) ;
+
+  BEGIN --BODY
+
+	-- Get Parameters
+	v_ResultStr := 'ReadingParameters';
+	v_n_insertions := 0;
+
+	FOR Cur_Parameter IN
+	(SELECT i.Record_ID,
+	i.AD_User_ID, 
+	i.AD_Client_ID,
+	i.AD_Org_ID                    
+	FROM AD_PInstance i      
+	WHERE i.AD_PInstance_ID = PInstance_ID      
+	)
+	LOOP
+		v_c_order_id := Cur_Parameter.Record_ID;
+		v_ad_user_id := Cur_Parameter.AD_User_ID;
+		 
+	END LOOP;
+
+	select em_slab_preliminary
+	into v_processed
+	from c_order
+	where c_order_id = v_c_order_id;
+
+	If(v_processed = 'Y')Then
+		
+		UPDATE c_order
+		SET em_slab_preliminary = 'N',
+		    Updated = now(),          
+		    UpdatedBy=TO_CHAR(v_ad_user_id),
+		    em_slab_diagnosticstatus = 'ND'
+		WHERE c_order_id = v_c_order_id;
+
+		v_ResultStr:='UpdatingRecord';
+
+		v_n_insertions := v_n_insertions + 1;
+
+	Else
+
+	For Cur_Orderline In (
+		select em_slab_diagnostictext, em_slab_partnerdoctor_id, em_slab_cie_id, line
+		from c_orderline
+		where c_order_id = v_c_order_id
+		order by line
+	)
+	Loop
+
+		If(Cur_Orderline.em_slab_diagnostictext is null)Then
+			RAISE_APPLICATION_ERROR(-20000, '@Campo Diagnóstico no puede estar vacio linea@ ' || Cur_Orderline.line);
+		End If;
+		
+		If(Cur_Orderline.em_slab_partnerdoctor_id is null)Then
+			RAISE_APPLICATION_ERROR(-20000, '@Campo Médico no puede estar vacio linea@ ' || Cur_Orderline.line);
+		End If;
+		
+	End Loop;
+	
+		--ACTUALIZA EL ESTADO DE LA ORDEN A PROCESADO
+		UPDATE c_order
+		SET em_slab_preliminary = 'Y',
+		    Updated = now(),          
+		    UpdatedBy=TO_CHAR(v_ad_user_id),
+		    em_slab_diagnosticstatus = 'PD',
+		    em_slab_reactive_diagnostic='N'
+		WHERE c_order_id = v_c_order_id;
+
+		v_ResultStr:='UpdatingRecord';
+
+		v_n_insertions := v_n_insertions + 1;
+					
+	End If;
+ 
+  	    v_Message := '@RowsUpdated@: ' || v_n_insertions || '.';
+	
+    DBMS_OUTPUT.PUT_LINE('Updating PInstance - Finished ' || v_Message) ;
+    AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 1, v_Message) ;
+    RETURN;
+    
+  END; --BODY
+EXCEPTION
+WHEN OTHERS THEN
+  v_ResultStr:= '@ERROR=' || SQLERRM;
+
+  DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+  AD_UPDATE_PINSTANCE(PInstance_ID, NULL, 'N', 0, v_ResultStr) ;
+  RETURN;
+END SLAB_PRELIMINARY_DIAG
+]]></body>
+    </function>
+  </database>

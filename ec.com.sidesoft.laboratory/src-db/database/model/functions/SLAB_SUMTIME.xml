@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION SLAB_SUMTIME">
+    <function name="SLAB_SUMTIME" type="VARCHAR">
+      <parameter name="p_starttime" type="TIMESTAMP" mode="in">
+        <default/>
+      </parameter>
+      <parameter name="p_time" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[v_varchar2 VARCHAR2(32767) ;
+  v_Minutes NUMBER;	--OBTG:NUMBER--
+  v_Hours   NUMBER;	--OBTG:NUMBER--
+  v_StartMinute NUMBER;	--OBTG:NUMBER--
+  v_StartHours NUMBER;	--OBTG:NUMBER--
+  V_EndMinute NUMBER;	--OBTG:NUMBER--
+  v_EndHours NUMBER;	--OBTG:NUMBER--
+  v_SumMinute NUMBER;	--OBTG:NUMBER--
+  v_SumHours NUMBER;	--OBTG:NUMBER--
+  v_AcumHours NUMBER;	--OBTG:NUMBER--
+  v_ResultTime  character varying; --OBTG:VARCHAR2--
+  v_days NUMBER;	--OBTG:NUMBER--
+  BEGIN
+
+  IF p_time IS NOT NULL OR COALESCE(p_time,'ND') = 'ND' THEN
+   v_AcumHours:=0;
+   v_days:=0;
+
+   v_StartMinute:= to_number(to_char(p_starttime,'MI'));
+   v_StartHours:= to_number(to_char(p_starttime,'HH'));
+
+   V_EndMinute:= to_number(substr(p_time,3,3));
+   v_EndHours:= to_number(substr(p_time,1,3));
+   v_SumMinute:= v_StartMinute + V_EndMinute;
+
+   WHILE v_SumMinute >= 60 LOOP
+	v_AcumHours:= v_AcumHours +1;
+	v_SumMinute:=v_SumMinute-60;
+   END LOOP;
+
+
+   v_SumHours:= coalesce(v_StartHours,0) + coalesce(v_EndHours,0) + coalesce(v_AcumHours,0);
+
+   WHILE v_SumHours >= 24 LOOP
+	v_days:= v_days +1;
+	v_SumHours:=v_SumHours-24;
+   END LOOP;
+
+   IF v_days>0 THEN
+   p_starttime:= p_starttime +1;
+   END IF;
+   
+   v_ResultTime:= to_char(p_starttime,'dd/MM/yyyy ') || lpad(to_char(v_SumHours),2,'0') || ':' || lpad(to_char(v_SumMinute),2,'0') || ':00';
+
+   RETURN(v_ResultTime) ;
+   
+   END IF;
+END SLAB_SUMTIME
+]]></body>
+    </function>
+  </database>

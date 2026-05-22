@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RptW_Withholdings" pageWidth="651" pageHeight="453" columnWidth="626" leftMargin="25" rightMargin="0" topMargin="104" bottomMargin="110">
+	<property name="ireport.zoom" value="1.1000000000000016"/>
+	<property name="ireport.x" value="44"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="DOCUMENT_ID" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT
+i.c_invoice_id as "c_invoice_id"
+, i.ad_org_id as "organizationid"
+, bp.name as "terecero"
+, coalesce(to_char(cbl.phone),to_char(cbl.phone2)) as "phone"
+, cl.address1 as "direccion_tercero"
+, i.poreference as "referenceno"
+, bp.taxid as "id_ruc_ter"
+, to_char(i.em_sswh_datewithhold) AS "fecha_emision"
+, to_char(i.dateinvoiced,'yyyy') as "ejercicio_fiscal"
+, TO_CHAR('') AS "vatname"
+, part_A.rate as "rate"
+, part_A.TaxBaseAmt as "taxtbaseamt"
+, part_A.TaxAmt as "taxamt"
+, 'RENTA' as "impuesto"
+, bp.ad_language as "ad_language"
+, to_char(now(),'dd-MM-yyyy') as "fecha_actual"
+, cd.name as "comprobante"
+, cod_tax as "codigo_impuesto"
+, sl.name as "tipo_comp_venta"
+FROM C_INVOICE i
+ LEFT JOIN C_BPARTNER bp ON i.C_BPARTNER_ID = bp.C_BPARTNER_ID
+ LEFT JOIN c_bpartner_location cbl on cbl.c_bpartner_location_id = I.c_bpartner_location_id and cbl.isbillto = 'Y'
+ LEFT JOIN c_location cl on cl.c_location_id = cbl.c_location_id
+ LEFT JOIN AD_ORG ORG ON ORG.AD_ORG_ID = I.AD_ORG_ID
+ LEFT JOIN ad_orginfo aoi on aoi.ad_org_id = i.ad_org_id
+ LEFT JOIN c_location clo on clo.c_location_id = aoi.c_location_id
+ left join ad_user au on au.c_bpartner_id = bp.C_bpartner_id
+ left join sswh_livelihoodt sl on sl.sswh_livelihoodt_id = i.em_sswh_livelihood
+ left join
+(SELECT C_INVOICE_id,cod_tax, (Rate * (-1)) as rate ,
+ (sum(TaxBaseAmt)) AS TaxBaseAmt, (sum(TaxAmt) * (-1)) AS TaxAmt FROM
+ (
+ SELECT
+ iti.C_Tax_ID, iti.TaxBaseAmt, iti.TaxAmt,rate
+,t.description as cod_tax,il.C_INVOICE_id
+FROM C_INVOICELINE il
+ LEFT JOIN C_INVOICETAX iti ON il.EM_SSWH_INVOICETAX_INCOME_ID = iti.C_INVOICETAX_ID
+ LEFT JOIN C_INVOICE i ON il.C_INVOICE_ID = i.C_INVOICE_ID,C_TAX t
+ WHERE iti.C_TAX_ID = t.C_TAX_ID AND il.C_INVOICE_ID = $P{DOCUMENT_ID}
+ AND t.rate <> 0
+ ) A
+ GROUP BY  Rate,cod_tax,C_INVOICE_id
+ ) part_A on part_A.C_INVOICE_ID = i.C_INVOICE_ID
+ left join c_doctype cd on cd.c_doctype_id = i.c_doctype_id
+ WHERE i.C_INVOICE_ID = $P{DOCUMENT_ID}
+
+
+ union all
+
+SELECT
+i.c_invoice_id as "c_invoice_id"
+, i.ad_org_id as "organizationid"
+, bp.name as "tercero"
+, coalesce(to_char(cbl.phone),to_char(cbl.phone2)) as "phone"
+, cl.address1 as "direccion_tercero"
+, i.poreference as "referenceno"
+, bp.taxid as "id_ruc_ter"
+, to_char(i.em_sswh_datewithhold) AS "fecha_emision"
+, to_char(i.dateinvoiced,'yyyy') as "ejercicio_fiscal"
+, TO_CHAR('') AS "vatname"
+, part_A.rate as "rate"
+, part_A.TaxBaseAmt as "taxtbaseamt"
+, part_A.TaxAmt as "taxamt"
+, 'IVA' as "impuesto"
+, bp.ad_language as "ad_language"
+, to_char(now(),'dd-MM-yyyy') as "fecha_actual"
+, cd.name as "comprobante"
+, cod_tax as "codigo_impuesto"
+, sl.name as "tipo_comp_venta"
+ FROM C_INVOICE i
+ LEFT JOIN C_BPARTNER bp ON i.C_BPARTNER_ID = bp.C_BPARTNER_ID
+ LEFT JOIN c_bpartner_location cbl on cbl.c_bpartner_location_id = I.c_bpartner_location_id and cbl.isbillto = 'Y'
+ LEFT JOIN c_location cl on cl.c_location_id = cbl.c_location_id
+ LEFT JOIN AD_ORG ORG ON ORG.AD_ORG_ID = I.AD_ORG_ID
+ LEFT JOIN ad_orginfo aoi on aoi.ad_org_id = i.ad_org_id
+ LEFT JOIN c_location clo on clo.c_location_id = aoi.c_location_id
+ left join ad_user au on au.c_bpartner_id = bp.C_bpartner_id
+ left join sswh_livelihoodt sl on sl.sswh_livelihoodt_id = i.em_sswh_livelihood
+ left join
+(
+ SELECT cil.c_invoice_id,
+SUM(CIL.LINENETAMT) AS TAXBASEAMT2,
+CIL.C_TAX_ID,
+CTX.NAME,
+(case when CTX.RATE <0 then (CTX.RATE * (-1)) else CTX.RATE end) as RATE2,
+CTXI.NAME AS IMP2,
+(case when CTXI.RATE <0 then (CTXI.RATE * (-1)) else CTXI.RATE end) as RATE,
+SUM((case when CT.TAXAMT <0 then (CT.TAXAMT * (-1)) else CT.TAXAMT end)) AS TAXAMT
+,SUM(CT.TAXBASEAMT) AS TAXBASEAMT,
+CTXI.description as cod_tax
+FROM C_INVOICELINE CIL
+LEFT JOIN C_INVOICETAX CT ON CIL.EM_SSWH_INVOICETAX_VAT_ID = CT.C_INVOICETAX_ID
+LEFT JOIN C_TAX CTX ON CTX.C_TAX_ID = CIL.C_TAX_ID
+LEFT JOIN C_TAX CTXI ON CTXI.C_TAX_ID = CT.C_TAX_ID
+WHERE
+CIL.C_INVOICE_ID =  $P{DOCUMENT_ID}
+AND
+ CT.TAXAMT <>0
+GROUP BY
+CIL.C_TAX_ID, CTX.NAME,CTXI.NAME , CTX.RATE,CTXI.RATE,CTXI.description, cil.c_invoice_id
+) part_A on part_A.C_INVOICE_ID = i.C_INVOICE_ID
+left join c_doctype cd on cd.c_doctype_id = i.c_doctype_id
+WHERE i.C_INVOICE_ID = $P{DOCUMENT_ID}  AND TAXAMT <>0]]>
+	</queryString>
+	<field name="c_invoice_id" class="java.lang.String"/>
+	<field name="organizationid" class="java.lang.String"/>
+	<field name="terecero" class="java.lang.String"/>
+	<field name="phone" class="java.lang.String"/>
+	<field name="direccion_tercero" class="java.lang.String"/>
+	<field name="referenceno" class="java.lang.String"/>
+	<field name="id_ruc_ter" class="java.lang.String"/>
+	<field name="fecha_emision" class="java.lang.String"/>
+	<field name="ejercicio_fiscal" class="java.lang.String"/>
+	<field name="vatname" class="java.lang.String"/>
+	<field name="rate" class="java.math.BigDecimal"/>
+	<field name="taxtbaseamt" class="java.math.BigDecimal"/>
+	<field name="taxamt" class="java.math.BigDecimal"/>
+	<field name="impuesto" class="java.lang.String"/>
+	<field name="ad_language" class="java.lang.String"/>
+	<field name="fecha_actual" class="java.lang.String"/>
+	<field name="comprobante" class="java.lang.String"/>
+	<field name="codigo_impuesto" class="java.lang.String"/>
+	<field name="tipo_comp_venta" class="java.lang.String"/>
+	<variable name="V_TOTAL_RETENIDO" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{taxamt}]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="123" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="58" y="24" width="300" height="19"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{terecero}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="58" y="47" width="155" height="15"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{id_ruc_ter}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="69" y="68" width="262" height="31"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{direccion_tercero}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="415" y="24" width="126" height="19"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{fecha_emision}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="449" y="47" width="148" height="15"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{tipo_comp_venta}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="399" y="68" width="147" height="20"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{referenceno}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="24" y="0" width="50" height="16"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{ejercicio_fiscal}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="111" y="0" width="71" height="16"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{taxtbaseamt}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="245" y="1" width="74" height="16"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{impuesto}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="334" y="0" width="40" height="17"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{codigo_impuesto}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="431" y="0" width="27" height="17"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{rate}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="524" y="0" width="68" height="17"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{taxamt}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="24">
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="524" y="0" width="68" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{V_TOTAL_RETENIDO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

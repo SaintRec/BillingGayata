@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER OPFTDDT_MAIN_GS_TOT_TRG">
+    <trigger name="OPFTDDT_MAIN_GS_TOT_TRG" table="OPFTDDT_MAIN_GS" fires="after" insert="true" update="true" delete="true" foreach="row">
+      <body><![CDATA[
+  v_status VARCHAR2(60);
+  v_qry VARCHAR2(600);
+  v_QryTotal  VARCHAR2(600);
+  v_Total NUMERIC=0;  --OBTG:NUMBER--
+  v_GrandTotal NUMERIC=0;  --OBTG:NUMBER--
+  v_GrandTotalDocument NUMERIC=0;  --OBTG:NUMBER--
+
+
+   
+BEGIN
+ 
+  IF AD_isTriggerEnabled()='N' THEN RETURN;
+  END IF;
+
+  IF (UPDATING OR INSERTING) THEN
+
+	  SELECT sum(total) as total,sum(grandtotal) as gtotal 
+	  into v_Total,v_GrandTotal
+	  from opftddt_main_gs  where opftddt_main_id = :new.opftddt_main_id;
+	  
+	  v_QryTotal := 'SELECT sum(linenetamt) as total ' ||
+			' from opftddt_main_gs_line  where opftddt_main_gs_id = ''' || :new.opftddt_main_gs_id || ''';';
+
+		  EXECUTE IMMEDIATE v_QryTotal into v_GrandTotalDocument;
+		
+	  IF (v_GrandTotalDocument=:new.total and v_GrandTotalDocument=:new.grandtotal) THEN
+		  v_qry:= 'update opftddt_main set total = ' || to_char(v_Total) || ', grandtotal = ' || to_char(v_GrandTotal) || ' where opftddt_main_id = ''' || :new.opftddt_main_id || ''';';
+
+		  EXECUTE IMMEDIATE v_qry;
+	  --ELSE
+	--	  RAISE NO_DATA_FOUND;  --OBTG:-20000--
+
+	  END IF;
+  
+  END IF;
+
+  IF DELETING THEN
+
+  SELECT sum(total) as total,sum(grandtotal) as gtotal 
+  into v_Total,v_GrandTotal
+  from opftddt_main_gs  where opftddt_main_id = :old.opftddt_main_id;
+  
+  if coalesce(v_Total,0)>0 then
+
+  v_qry:= 'update opftddt_main set total = ' || to_char(v_Total) || ', grandtotal = ' || to_char(v_GrandTotal) || ' where opftddt_main_id = ''' || :old.opftddt_main_id || ''';';
+
+  EXECUTE IMMEDIATE v_qry;
+  end if;
+  
+  END IF;
+ 
+  END OPFTDDT_MAIN_GS_TOT_TRG
+]]></body>
+    </trigger>
+  </database>

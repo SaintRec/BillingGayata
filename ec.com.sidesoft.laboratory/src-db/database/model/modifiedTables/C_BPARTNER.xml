@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE C_BPARTNER">
+    <table name="C_BPARTNER" primaryKey="C_BPARTNER_KEY">
+      <column name="EM_SLAB_ISDOCTOR" primaryKey="false" required="false" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_ISDELIVERYMAN" primaryKey="false" required="false" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_ISVISITOR" primaryKey="false" required="false" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_ISTREATINGDOCTOR" primaryKey="false" required="true" type="CHAR" size="1" autoIncrement="false">
+        <default><![CDATA[N]]></default>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_OLD_NAME" primaryKey="false" required="false" type="VARCHAR" size="200" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_STATUS_PARTNER" primaryKey="false" required="true" type="VARCHAR" size="60" autoIncrement="false">
+        <default><![CDATA[I]]></default>
+        <onCreateDefault/>
+      </column>
+      <check name="EM_SLAB_CBP_ISDELMAN_CHK"><![CDATA[EM_SLAB_ISDELIVERYMAN IN ('Y', 'N')]]></check>
+      <check name="EM_SLAB_CBP_ISDOC_CHK"><![CDATA[EM_SLAB_ISDOCTOR IN ('Y', 'N')]]></check>
+      <check name="EM_SLAB_CBP_ISVIS_CHK"><![CDATA[EM_SLAB_ISVISITOR IN ('Y', 'N')]]></check>
+      <check name="EM_SLAB_TREATINGDOC_CHK"><![CDATA[EM_SLAB_ISTREATINGDOCTOR IN ('Y', 'N')]]></check>
+    </table>
+  </database>

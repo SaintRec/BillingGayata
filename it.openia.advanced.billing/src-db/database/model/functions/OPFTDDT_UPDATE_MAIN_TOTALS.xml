@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_UPDATE_MAIN_TOTALS">
+    <function name="OPFTDDT_UPDATE_MAIN_TOTALS" type="NULL">
+      <parameter name="p_opftddt_main_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_status VARCHAR2(60);
+BEGIN
+
+  -- Get the billing status
+  SELECT status
+  INTO v_status
+  FROM opftddt_main
+  WHERE opftddt_main_id = p_opftddt_main_id;
+  
+  IF v_status = 'D' THEN
+    -- Write totals preview in header, using documents
+    UPDATE opftddt_main 
+    SET invcount = 0,
+        doccount = (SELECT COUNT(*) FROM opftddt_main_gs WHERE opftddt_main_id = p_opftddt_main_id),
+        total = 
+   	( SELECT SUM(total * (CASE WHEN docbasetype ILIKE '%I' THEN 1 ELSE -1 END) ) 
+	  FROM opftddt_main_gs WHERE opftddt_main_id = p_opftddt_main_id ),
+        grandtotal = 
+ 	( SELECT SUM(grandtotal * (CASE WHEN docbasetype ILIKE '%I' THEN 1 ELSE -1 END) )
+	  FROM opftddt_main_gs WHERE opftddt_main_id = p_opftddt_main_id )
+    WHERE opftddt_main_id = p_opftddt_main_id;
+  ELSE
+    -- Write totals preview in header, using invoices
+    UPDATE opftddt_main 
+    SET invcount = (SELECT COUNT(*) FROM c_invoice WHERE em_opftddt_main_id = p_opftddt_main_id),
+        total = 
+   	( SELECT SUM(i.totallines * (CASE WHEN dt.docbasetype ILIKE '%I' THEN 1 ELSE -1 END) ) 
+	  FROM c_invoice i
+	  LEFT JOIN c_doctype dt ON dt.c_doctype_id = i.c_doctype_id
+	  WHERE i.em_opftddt_main_id = p_opftddt_main_id ),
+        grandtotal = 
+ 	( SELECT SUM(i.grandtotal * (CASE WHEN dt.docbasetype ILIKE '%I' THEN 1 ELSE -1 END) )
+	  FROM c_invoice i
+	  LEFT JOIN c_doctype dt ON dt.c_doctype_id = i.c_doctype_id
+	  WHERE i.em_opftddt_main_id = p_opftddt_main_id )
+    WHERE opftddt_main_id = p_opftddt_main_id;
+  END IF;
+END OPFTDDT_UPDATE_MAIN_TOTALS
+]]></body>
+    </function>
+  </database>

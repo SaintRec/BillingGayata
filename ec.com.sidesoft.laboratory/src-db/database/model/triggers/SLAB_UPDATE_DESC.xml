@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_UPDATE_DESC">
+    <trigger name="SLAB_UPDATE_DESC" table="M_PRODUCT" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+    v_Description	TEXT;
+  			
+BEGIN
+    IF AD_isTriggerEnabled()='N' THEN RETURN;
+    END IF;
+
+ IF (UPDATING OR INSERTING) THEN
+	 v_Description:= replace(replace(replace(:new.description,',',' '),'.',' '),';',' ');
+	 IF (COALESCE(v_Description,'')<>'ND') THEN
+		:new.description:= v_Description;
+	 END IF;
+ END IF;
+ 
+
+END SLAB_UPDATE_DESC
+]]></body>
+    </trigger>
+  </database>

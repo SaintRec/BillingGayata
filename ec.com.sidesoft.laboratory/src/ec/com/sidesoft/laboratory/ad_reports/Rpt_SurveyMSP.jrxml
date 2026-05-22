@@ -1,0 +1,994 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Rpt_CustomerSurveyLab" pageWidth="572" pageHeight="751" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="c_order_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_WEB" class="java.lang.String">
+		<defaultValueExpression><![CDATA["src"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="BASE_DESIGN" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select a.documentno, a.created as dateorder, b.name as org, replace($P{BASE_DESIGN},'src-loc/design','web') as "logo"
+from c_order a
+left join ad_org b on b.ad_org_id = a.ad_org_id
+where c_order_id = $P{c_order_id}
+and a.docstatus ='CO']]>
+	</queryString>
+	<field name="documentno" class="java.lang.String"/>
+	<field name="dateorder" class="java.sql.Timestamp"/>
+	<field name="org" class="java.lang.String"/>
+    <field name="logo" class="java.lang.String"/>
+	<variable name="image" class="java.lang.String">
+		<variableExpression><![CDATA[$F{logo}+  "/images/msp.jpg"]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="700" splitType="Stretch">
+			<textField>
+				<reportElement x="426" y="46" width="74" height="13"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{documentno}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="354" y="46" width="72" height="13"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Documento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="69" width="425" height="12"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Anexo 4: Encuesta de satisfacción de atención al paciente. ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="81" width="425" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Encuesta de Satisfacción]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="93" width="425" height="19"/>
+				<textElement textAlignment="Justified">
+					<font size="8" isBold="true" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[Estimado paciente, su opinión es muy importante y nos ayudará a mejorar la atención de esta casa de salud; le agradecemos llene la encuesta]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="75" y="117" width="425" height="12"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{org}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="75" y="134" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[QUIEN CONTESTA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="146" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[DATOS DEL PACIENTE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="187" y="134" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="146" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="187" y="135" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="187" y="148" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="146" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="134" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="261" y="134" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="146" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="134" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="146" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="409" y="146" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="134" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="409" y="134" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="146" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="335" y="148" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EDAD]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="135" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FAMILIAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="173" width="186" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[INSTITUCIÓN A LA QUE PERTENECE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="166" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FAMILIAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="177" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="409" y="165" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="335" y="177" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="335" y="177" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="409" y="177" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEXO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="165" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[IESS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="179" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ISSPOL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="165" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="409" y="177" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="335" y="165" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[PACIENTE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="335" y="165" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="165" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="177" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="261" y="167" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MSP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="179" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ISSFA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="167" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[RPS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="179" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[OTRO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="195" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EL TIEMPO QUE TUVO QUE ESPERAR PARA QUE LE ASIGNEN CAMA FUE]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="389" y="207" width="94" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="285" y="207" width="104" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="207" width="98" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="187" y="209" width="98" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MAS DE 30]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="285" y="209" width="104" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[DE 30 A 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="389" y="209" width="94" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MAS DE 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="207" width="98" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MINUTOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="225" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[COMO CALIFICA EL TRATO QUE RECIBIO DEL PERSONAL DE LA CASA DE SALUD]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="409" y="239" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="239" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="251" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="251" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="239" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="251" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="251" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="239" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="251" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="239" width="112" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="75" y="239" width="112" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[TRATO]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="187" y="263" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="263" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="263" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="263" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="263" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="275" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="275" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="275" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="275" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="275" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="287" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="287" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="287" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="287" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="287" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="187" y="239" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MUY BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="239" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="239" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="239" width="74" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MALO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="265" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MÉDICO RESIDENTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="252" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MÉDICO TRATANTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="277" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ENFERMERAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="289" width="112" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ADMINISTRATIVOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="304" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[COMO FUE LA INFORMACIÓN QUE RECIBIÓ]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="473" y="318" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="318" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="318" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="330" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="330" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="330" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="342" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="342" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="342" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="354" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="354" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="354" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="366" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="366" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="366" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="378" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="378" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="378" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="390" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="390" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="390" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="402" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="402" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="402" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="414" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="414" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="414" width="361" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="436" y="426" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="473" y="426" width="37" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="426" width="361" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="75" y="319" width="361" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[INFORMACIÓN RECIBIDA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="436" y="321" width="37" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="473" y="321" width="37" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="331" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LE COMUNICARÓN SOBRE SUS DERECHOS Y DEBERES COMO PACIENTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="343" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[CONOCE EL NOMBRE DE SU MÉDICO TRATANTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="356" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[TIENE INFORMACIÓN CLARA SOBRE PROCEDIMIENTOS QUE LE REALIZARIAN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="367" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[DIO SU CONSENTIMIENTO PARA LA REALIZACIÓN DE LOS PROCEDIMIENTOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="379" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LAS EXPLICACIONES QUE LE DIO EL MÉDICO SATISFACIERÓN SUS INQUIETUDES]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="391" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[CUANDO SOLICITÓ AYUDA LA RESPUESTA FUE OPORTUNA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="403" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LE INFORMARON LOS CUIDADOS A SEGUIR EN SU CASA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="416" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LE INFORMARON CUANDO Y DONDE DEBE REGRESAR A CONTROL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="428" width="361" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LE PIDIERON PAGO POR ALGUN SERVICIO MIENTRAS ESTUVO HOSPITALIZADO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="444" width="210" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[RECOMENDARÍA ESTA CASA DE SALUD]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="280" y="442" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="354" y="442" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="280" y="444" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="354" y="444" width="74" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="458" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SI LA RESPUESTA ES NO  POR FAVOR DIGA POR QUE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="470" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[___________________________________________________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="484" width="408" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="9" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[___________________________________________________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="501" width="435" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[EN GENERAL COMO CALIFICA EL CONFORT Y CALIDAD DE LOS SERVICIOS GENERALES]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="409" y="513" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="513" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="513" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="513" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="513" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="525" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="525" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="525" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="525" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="525" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="537" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="537" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="537" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="537" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="537" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="549" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="549" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="549" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="549" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="549" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="561" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="561" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="561" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="561" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="561" width="112" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="75" y="515" width="112" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SERVICIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="526" width="112" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ALIMENTACIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="550" width="112" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ILUMINACIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="538" width="112" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[LIMPIEZA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="562" width="112" height="11"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[SEÑALIZACIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="187" y="515" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MUY BUENA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="515" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="515" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="515" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MALA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="579" width="435" height="12"/>
+				<textElement textAlignment="Left">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[COMO CALIFICA EL GENERAL LA ATENCIÓN RECIBIDA]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="75" y="591" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="75" y="603" width="112" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="591" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="187" y="603" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="603" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="261" y="591" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="603" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="335" y="591" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="603" width="74" height="12"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="409" y="591" width="74" height="12"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="75" y="593" width="112" height="10"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[ATENCIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="261" y="593" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[BUENO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="187" y="593" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MUY BUENA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="593" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[REGULAR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="409" y="593" width="74" height="11"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[MALA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="620" width="38" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[NOMBRE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="630" width="38" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[CI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="640" width="38" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FIRMA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="75" y="650" width="38" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[FECHA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="113" y="620" width="172" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[____________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="113" y="630" width="172" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[____________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="113" y="640" width="172" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[____________________________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="113" y="650" width="172" height="10"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[____________________________________________]]></text>
+			</staticText>
+			<image hAlign="Center">
+				<reportElement x="173" y="9" width="181" height="60"/>
+				<imageExpression class="java.lang.String"><![CDATA[$V{image}]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

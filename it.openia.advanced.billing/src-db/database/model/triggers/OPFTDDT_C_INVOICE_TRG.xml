@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER OPFTDDT_C_INVOICE_TRG">
+    <trigger name="OPFTDDT_C_INVOICE_TRG" table="C_INVOICE" fires="before" insert="true" update="true" delete="true" foreach="row">
+      <body><![CDATA[  /* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_opftddt_main_id VARCHAR2(32);
+  v_isbooking CHARACTER(1);
+BEGIN
+ 
+  IF AD_isTriggerEnabled()='N' THEN RETURN;
+  END IF;
+
+  -- Get the Adavanced Billing group
+  IF DELETING THEN 
+    v_opftddt_main_id := :OLD.em_opftddt_main_id ;
+  ELSE 
+    v_opftddt_main_id := :NEW.em_opftddt_main_id ;
+  END IF;
+
+  -- If the invoice belongs to an Adavanced Billing group
+  IF v_opftddt_main_id is not null THEN
+  
+    -- If the invoice belongs to an Adavanced Billing group, can't be Booked separately
+    IF TG_OP='UPDATE' THEN
+        SELECT COALESCE(isbooking,'N') INTO v_isbooking
+        FROM opftddt_main
+        WHERE opftddt_main_id = v_opftddt_main_id;
+
+        --IF v_isbooking = 'N' AND NEW.docstatus = 'CO' and OLD.docstatus <> 'CO' THEN
+         -- RAISE_APPLICATION_ERROR(-20000, '@OPFTDDT_c_invoice_trg_CantBook@') ;
+      --  END IF;
+    ELSIF TG_OP='INSERT' THEN
+      -- Update the counter in case of inserting
+      UPDATE opftddt_main SET invcount = invcount -1 WHERE opftddt_main_id = v_opftddt_main_id;
+    ELSIF TG_OP='DELETE' THEN
+      -- Update the counter in case of deleting
+      UPDATE opftddt_main SET invcount = invcount -1 WHERE opftddt_main_id = v_opftddt_main_id;
+    END IF;
+    
+  END IF;
+ 
+  END OPFTDDT_C_INVOICE_TRG
+]]></body>
+    </trigger>
+  </database>

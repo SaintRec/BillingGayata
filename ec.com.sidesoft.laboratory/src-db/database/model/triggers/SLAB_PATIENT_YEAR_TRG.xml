@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_PATIENT_YEAR_TRG">
+    <trigger name="SLAB_PATIENT_YEAR_TRG" table="SLAB_PATIENT" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+v_countpartner NUMBER;
+v_tempstartdate DATE;
+v_tempenddate DATE;
+v_años NUMBER;
+v_meses NUMBER;
+v_dias NUMBER;
+
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN RETURN;
+   END IF;
+
+   IF (INSERTING or UPDATING) THEN
+
+	v_años:=0;
+	v_tempstartdate := CAST(:new.birthdate AS DATE);
+	v_tempenddate := CAST(now() AS DATE) + INTERVAL '1' DAY;
+	WHILE (v_tempstartdate < v_tempenddate) LOOP
+	     v_años:= v_años +1;
+	     v_tempstartdate := CAST(:new.birthdate AS DATE) + INTERVAL '1' YEAR * v_años;
+	END LOOP;
+
+	:new.age := v_años - 1 || ' Años';
+
+	If((v_años - 1) <= 0)Then
+		v_meses := 0;
+		v_tempstartdate := CAST(:new.birthdate AS DATE);
+		v_tempenddate := CAST(now() AS DATE) + INTERVAL '1' DAY;
+		WHILE (v_tempstartdate < v_tempenddate) LOOP
+		     v_meses := v_meses + 1;
+		     v_tempstartdate := CAST(:new.birthdate AS DATE) + INTERVAL '1' MONTH * v_meses;
+		END LOOP;
+
+		:new.age  :=  v_meses -1 || ' Meses';
+
+		If((v_meses -1) <= 0)Then
+			v_dias := 0;
+			v_tempstartdate := CAST(:new.birthdate AS DATE);
+			v_tempenddate := CAST(now() AS DATE) + INTERVAL '1' DAY;
+			WHILE (v_tempstartdate < v_tempenddate) LOOP
+				v_dias := v_dias + 1;
+				v_tempstartdate := CAST(:new.birthdate AS DATE) + INTERVAL '1' DAY * v_dias;
+			END LOOP;
+
+			:new.age := v_dias -1 || ' Días';
+			
+		End If;
+	End If;
+	
+   END IF;  
+
+   END SLAB_PATIENT_YEAR_TRG
+]]></body>
+    </trigger>
+  </database>

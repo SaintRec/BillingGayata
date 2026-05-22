@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+  <database name="FUNCTION OPFTDDT_BOOK_INVOICES">
+    <function name="OPFTDDT_BOOK_INVOICES" type="NULL">
+      <parameter name="p_pinstance_id" type="VARCHAR" mode="in">
+        <default/>
+      </parameter>
+      <body><![CDATA[/* *********************************************************************************
+  * Copyright (C) 2012 Openia Srl                                                    *
+  *                                                                                  *
+  * Licensed under the Openbravo Commercial License version 1.0                      *
+  * You may obtain a copy of the License at http://www.openbravo.com/legal/obcl.html *
+  ********************************************************************************* */
+  v_ResultStr VARCHAR2(2000) := '';
+  v_record_id VARCHAR2(32);
+  v_client_id VARCHAR2(32);
+  v_org_id VARCHAR2(32);
+  v_user_id VARCHAR2(32);
+  v_nbooked NUMBER ;
+  v_pinstance_id VARCHAR2(32);
+  v_invoice RECORD;
+BEGIN
+  AD_UPDATE_PINSTANCE( p_PInstance_ID, NULL, 'Y', NULL, NULL );
+ 
+  -- Get record ID
+  SELECT Record_ID, ad_client_id, ad_org_id, CreatedBy
+  INTO v_record_id, v_client_id, v_org_id, v_user_id
+  FROM AD_PInstance
+  WHERE AD_PInstance_ID = p_pinstance_id;
+
+  -- Count the invoices to be booked
+  SELECT COUNT(*) INTO v_nbooked
+  FROM c_invoice
+  WHERE em_opftddt_main_id = v_record_id
+    AND docstatus NOT IN ('CO','CL');
+
+  -- Set the status to isbooking
+  UPDATE opftddt_main
+  SET isbooking = 'Y'
+  WHERE opftddt_main_id = v_record_id;
+  
+  -- Book all draft invoices
+  FOR v_invoice IN
+    (SELECT c_invoice_id, em_opftddt_targetdoctype
+     FROM c_invoice
+     WHERE em_opftddt_main_id = v_record_id
+       AND docstatus NOT IN ('CO','CL'))
+  LOOP
+    -- Set the correct document type and number
+    UPDATE c_invoice
+    SET c_doctype_id = v_invoice.em_opftddt_targetdoctype,
+      c_doctypetarget_id = v_invoice.em_opftddt_targetdoctype,
+      documentno = ad_sequence_doctype( v_invoice.em_opftddt_targetdoctype, null, 'Y' )
+    WHERE c_invoice_id = v_invoice.c_invoice_id;
+
+    -- Perform Book process
+    v_pinstance_id := get_uuid();
+    
+    INSERT INTO ad_pinstance(
+	ad_pinstance_id, ad_client_id, ad_org_id, isactive, created, createdby, updated, updatedby, 
+	ad_process_id, record_id, isprocessing,	ad_user_id, result, errormsg ) 
+    VALUES (
+	v_pinstance_id, v_client_id, v_org_id, 'Y', current_timestamp, v_user_id, current_timestamp, v_user_id,
+	'104', v_invoice.c_invoice_id, 'N', v_user_id, 0, '');
+	
+    C_INVOICE_POST( v_pinstance_id, v_invoice.c_invoice_id ) ;
+  END LOOP;
+
+  -- Set the status to not booking
+  UPDATE opftddt_main
+  SET isbooking = 'N'
+  WHERE opftddt_main_id = v_record_id;
+  
+  -- Set the billing status to Completed
+  UPDATE opftddt_main
+  SET status = 'C'
+  WHERE opftddt_main_id = v_record_id ;
+
+  AD_UPDATE_PINSTANCE( p_PInstance_ID, v_user_id, 'N', 1, TO_CHAR(v_nbooked) || ' @OPFTDDT_Book_Succeeded@' );
+ 
+EXCEPTION
+  WHEN OTHERS THEN
+    v_ResultStr := '@ERROR=' || SQLERRM;
+    DBMS_OUTPUT.PUT_LINE(v_ResultStr) ;
+    IF(p_PInstance_ID IS NOT NULL) THEN
+      AD_UPDATE_PINSTANCE( p_PInstance_ID, NULL, 'N', 0, v_ResultStr ) ;
+    END IF;
+    RETURN;
+END OPFTDDT_BOOK_INVOICES
+]]></body>
+    </function>
+  </database>

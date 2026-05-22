@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+  <database name="TRIGGER SLAB_OLDPARTNER_NAME_TRG">
+    <trigger name="SLAB_OLDPARTNER_NAME_TRG" table="C_BPARTNER" fires="before" insert="true" update="true" delete="false" foreach="row">
+      <body><![CDATA[
+v_CountPartner NUMBER;   --OBTG:NUMBER--
+v_BPartnerID VARCHAR2(32);
+
+v_BPartnerName VARCHAR2(100);
+
+v_BPartnerNameOld VARCHAR2(100);
+
+BEGIN
+ 
+   IF AD_isTriggerEnabled()='N' THEN RETURN;
+   END IF;
+
+   IF (INSERTING) THEN
+
+	:new.em_slab_old_name:=:new.C_BPARTNER_ID;
+	
+   END IF;
+   
+   IF (UPDATING) THEN
+
+ 	 v_BPartnerID := :new.C_BPARTNER_ID;
+
+	 SELECT
+	 COALESCE((SELECT 
+	 COUNT(*)
+	 FROM slab_agreement
+	 WHERE C_BPARTNER_ID = v_BPartnerID),0)
+	 INTO v_CountPartner
+	 FROM DUAL;
+
+
+         v_BPartnerNameOld:=COALESCE(:new.em_slab_old_name,'ND');
+
+         IF v_CountPartner>0 AND v_BPartnerNameOld<>'ND' THEN
+		
+
+		 SELECT
+			 COALESCE((SELECT 
+			 C_BPARTNER.name
+		 FROM C_BPARTNER
+		 WHERE C_BPARTNER.C_BPARTNER_ID = v_BPartnerID),'')
+		 INTO v_BPartnerName
+		 FROM DUAL;
+
+		 IF (:new.em_slab_old_name = :new.name ) THEN
+			:new.em_slab_status_partner = 'I';
+			:new.em_slab_old_name:= :new.name;
+		 ELSE
+
+			:new.em_slab_status_partner = 'U';
+		
+			:new.em_slab_old_name = v_BPartnerName;
+			
+		END IF;
+		
+	 ELSIF v_CountPartner>0 AND v_BPartnerNameOld='ND' THEN
+	 
+		:new.em_slab_old_name:= :old.name;
+
+		v_BPartnerNameOld:= :new.name;
+
+		--raise exception '%','em_slab_old_name ' || COALESCE(v_BPartnerNameOld,''); --OBTG:-20000--
+		-- raise exception '%',' NAME OLD= ' || old.name 		|| ' NAME NEW= ' || new.name 		|| '  em_slab_old_name = ' || v_BPartnerNameOld 		|| COALESCE(v_BPartnerNameOld,''); --OBTG:-20000--
+		
+
+		IF (v_BPartnerNameOld <> :old.name) THEN
+			:new.em_slab_status_partner = 'U';
+		ELSE 
+			:new.em_slab_status_partner = 'I';
+		END IF;
+		
+	 END IF;
+ 	 
+   END IF;  
+
+   END SLAB_OLDPARTNER_NAME_TRG
+]]></body>
+    </trigger>
+  </database>

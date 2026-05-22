@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+  <database name="MODIFIED TABLE OBRE_RESERVATION">
+    <table name="OBRE_RESERVATION" primaryKey="OBRE_RESERVATION_KEY">
+      <column name="EM_SLAB_AGREEMENT_ID" primaryKey="false" required="false" type="VARCHAR" size="32" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <column name="EM_SLAB_INTERVALTIME" primaryKey="false" required="false" type="VARCHAR" size="15" autoIncrement="false">
+        <default/>
+        <onCreateDefault/>
+      </column>
+      <foreign-key foreignTable="SLAB_AGREEMENT" name="EM_SLAB_RESERVATION_AGREEM">
+        <reference local="EM_SLAB_AGREEMENT_ID" foreign="SLAB_AGREEMENT_ID"/>
+      </foreign-key>
+    </table>
+  </database>
